@@ -22,13 +22,18 @@ extension Workspace {
 
     /// The tiling layout is arranged for a wide or for a tall monitor. When the workspace is displayed on a monitor of the
     /// other kind (e.g. it's moved from a regular monitor to a vertical one), the layout is transposed: windows side by
-    /// side get stacked top to bottom, the leftmost window becomes the topmost one, and vice versa
+    /// side get stacked top to bottom, the leftmost window becomes the topmost one, and vice versa.
+    /// A layout that already fits the new monitor (e.g. windows stacked top to bottom on a wide monitor) is left alone
     @MainActor
     func fitLayoutOrientation(to monitor: MonitorInfo) {
         let root = rootTilingContainer // Creates the root container for the monitor if there is none
-        if let layoutMonitorOrientation, layoutMonitorOrientation != monitor.orientation {
+        if config.adaptLayoutToMonitorOrientation,
+           let layoutMonitorOrientation, layoutMonitorOrientation != monitor.orientation,
+           root.orientation != monitor.orientation
+        {
             root.transpose()
         }
+        // Even if the feature is off, so that turning it on doesn't transpose layouts arranged while it was off
         layoutMonitorOrientation = monitor.orientation
     }
 

@@ -22,7 +22,8 @@ Commands and the config format are the same as in AeroSpace, so the AeroSpace do
   gets the workspaces of the vertical monitor of the old desk, wherever it's placed
 - When a workspace is displayed on a monitor of the other orientation (wide vs. vertical), its layout is transposed:
   windows side by side get stacked top to bottom in the same order, and vice versa. The exact aspect ratio doesn't
-  matter, so moving between 16:10 and 16:9 monitors changes nothing
+  matter, so moving between 16:10 and 16:9 monitors changes nothing. A layout that already fits the new monitor is left
+  alone. `adapt-layout-to-monitor-orientation = false` turns it off
 - The window layout is saved to disk and restored after a restart or a crash
 - Broken internal state is repaired and logged (`~/Library/Logs/nospace/recovered-bugs.log`) instead of crashing
 

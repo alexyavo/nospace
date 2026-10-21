@@ -188,6 +188,43 @@ final class DisplayConfigurationChangeTest: XCTestCase {
         assertEquals(workspace.rootTilingContainer.layoutDescription, original)
     }
 
+    func testLayoutThatAlreadyFitsTheNewMonitorIsKept() {
+        let wide = testMonitor("wide", x: 0, width: 2560, height: 1440, isMain: true)
+        let tall = testMonitor("tall", x: 2560, width: 1440, height: 2560)
+        connect([wide, tall])
+        let workspace = Workspace.get(byName: "1")
+        assertTrue(wide.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: wide)
+        // Stacked top to bottom on the wide monitor
+        workspace.rootTilingContainer.changeOrientation(.v)
+        workspace.rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0)
+            TestWindow.new(id: 2, parent: $0)
+        }
+
+        assertTrue(tall.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: tall)
+        assertEquals(workspace.rootTilingContainer.layoutDescription, .v_tiles([.window(1), .window(2)]))
+    }
+
+    func testLayoutIsKeptIfTheFeatureIsOff() {
+        config.adaptLayoutToMonitorOrientation = false
+        let wide = testMonitor("wide", x: 0, width: 2560, height: 1440, isMain: true)
+        let tall = testMonitor("tall", x: 2560, width: 1440, height: 2560)
+        connect([wide, tall])
+        let workspace = Workspace.get(byName: "1")
+        assertTrue(wide.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: wide)
+        workspace.rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0)
+            TestWindow.new(id: 2, parent: $0)
+        }
+
+        assertTrue(tall.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: tall)
+        assertEquals(workspace.rootTilingContainer.layoutDescription, .h_tiles([.window(1), .window(2)]))
+    }
+
     func testLayoutIsKeptOnMonitorOfTheSameOrientation() {
         let wide16x10 = testMonitor("16:10", x: 0, width: 1728, height: 1080, isMain: true)
         let wide16x9 = testMonitor("16:9", x: 1728, width: 2560, height: 1440)
