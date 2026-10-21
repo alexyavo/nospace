@@ -35,8 +35,8 @@ final class MenuBarTest: XCTestCase {
         let app = TestApp.shared.name.orDie()
 
         let rows = windowMenuRows(model)
-        assertEquals(rows.map(\.text), ["a   \(app) — Inbox", "    \(app) — GitHub", "bb  \(app)"])
-        assertEquals(rows.map(\.isChecked), [false, true, false])
+        // The arrow is on the row with the workspace name, even though the second window is focused
+        assertEquals(rows.map(\.text), ["→ a   \(app) — Inbox", "      \(app) — GitHub", "  bb  \(app)"])
         assertEquals(rows.map(\.windowId), [1, 2, 3])
     }
 

@@ -35,7 +35,7 @@ enum AxPermissionStatus: Equatable {
         .joined(separator: " │ ")
     TrayMenuModel.shared.workspaces = Workspace.all.compactMap { workspace in
         let windows = workspace.allLeafWindowsRecursive.map {
-            WindowViewModel(windowId: $0.windowId, appName: $0.app.name ?? "", isFocused: focus.windowOrNil == $0)
+            WindowViewModel(windowId: $0.windowId, appName: $0.app.name ?? "")
         }
         let isFocused = focus.workspace == workspace
         if windows.isEmpty && !isFocused && !config.showEmptyWorkspacesInMenu { return nil }
@@ -69,7 +69,6 @@ struct WorkspaceViewModel: Hashable {
 struct WindowViewModel: Hashable {
     let windowId: UInt32
     let appName: String
-    let isFocused: Bool
 }
 
 @MainActor private var windowTitlesTask: Task<(), any Error>? = nil

@@ -42,9 +42,7 @@ public func menuBar(viewModel: TrayMenuModel) -> some Scene { // todo should it 
                             }
                         }
                     } label: {
-                        Toggle(isOn: .constant(row.isChecked)) {
-                            Text(row.text).font(.system(.body, design: .monospaced))
-                        }
+                        Text("\(Text(row.workspaceColumn).bold())\(row.title)").font(.system(.body, design: .monospaced))
                     }
                 }
                 if !rows.isEmpty { Divider() }
@@ -78,30 +76,35 @@ public func menuBar(viewModel: TrayMenuModel) -> some Scene { // todo should it 
 
 struct WindowMenuRow: Identifiable {
     let id: String
-    let text: String
-    let isChecked: Bool
+    /// Bold in the menu: "→ A  " on the first row of the focused workspace, blank on the other rows of a workspace
+    let workspaceColumn: String
+    let title: String
     let workspaceName: String
     let windowId: UInt32?
+    var text: String { workspaceColumn + title }
 }
 
-/// One row per window: the workspace name is on the row of its first window. Empty workspaces get a row of their own
-///   A  Waterfox — GitHub
-///      Waterfox — Inbox
-///   Q  WezTerm — tmux: main
+/// One row per window: the workspace name is on the row of its first window, the arrow marks the focused workspace.
+/// Empty workspaces get a row of their own
+///   → A  Waterfox — GitHub
+///        Waterfox — Inbox
+///     Q  WezTerm — tmux: main
 @MainActor
 func windowMenuRows(_ viewModel: TrayMenuModel) -> [WindowMenuRow] {
     let nameWidth = viewModel.workspaces.map(\.name.count).max() ?? 0
     return viewModel.workspaces.flatMap { workspace -> [WindowMenuRow] in
+        let marker = workspace.isFocused ? "→ " : "  "
         if workspace.windows.isEmpty {
-            return [WindowMenuRow(id: "workspace " + workspace.name, text: workspace.name, isChecked: workspace.isFocused, workspaceName: workspace.name, windowId: nil)]
+            return [WindowMenuRow(id: "workspace " + workspace.name, workspaceColumn: marker + workspace.name, title: "", workspaceName: workspace.name, windowId: nil)]
         }
-        let hasFocusedWindow = workspace.windows.contains(where: \.isFocused)
         return workspace.windows.enumerated().map { index, window in
-            let column = index == 0 ? workspace.name.padding(toLength: nameWidth, withPad: " ", startingAt: 0) : String(repeating: " ", count: nameWidth)
+            let column = index == 0
+                ? marker + workspace.name.padding(toLength: nameWidth, withPad: " ", startingAt: 0)
+                : String(repeating: " ", count: marker.count + nameWidth)
             return WindowMenuRow(
                 id: "window \(window.windowId)",
-                text: column + "  " + menuWindowTitle(appName: window.appName, title: viewModel.windowTitles[window.windowId]),
-                isChecked: window.isFocused || workspace.isFocused && !hasFocusedWindow && index == 0,
+                workspaceColumn: column + "  ",
+                title: menuWindowTitle(appName: window.appName, title: viewModel.windowTitles[window.windowId]),
                 workspaceName: workspace.name,
                 windowId: window.windowId,
             )
