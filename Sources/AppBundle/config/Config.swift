@@ -42,7 +42,7 @@ struct Config: ConvenienceMutable {
     var defaultRootContainerLayout: Layout = .tiles
     var defaultRootContainerOrientation: DefaultContainerOrientation = .auto
     var startAtLogin: Bool = false
-    var autoReloadConfig: Bool = false
+    var autoReloadConfig: Bool = true
     var automaticallyUnhideMacosHiddenApps: Bool = false
     var showEmptyWorkspacesInMenu: Bool = false
     var accordionPadding: Int = 30

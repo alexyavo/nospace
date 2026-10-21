@@ -14,8 +14,8 @@ after-startup-command = []
 start-at-login = false
 
 # Automatically reload the config when the config file is saved
-# After setting this to true, reload once manually to start the auto-reloading
-auto-reload-config = false
+# After changing it, reload once manually ('nospace reload-config') for it to take effect
+auto-reload-config = true
 
 # Normalizations. See: https://nikitabobko.github.io/AeroSpace/guide#normalization
 enable-normalization-flatten-containers = true

@@ -35,6 +35,9 @@ private let debounceDelay: Duration = .milliseconds(200)
         debounceTask?.cancel()
         debounceTask = Task.startUnstructured {
             try await Task.sleep(for: debounceDelay)
+            // Editors save by replacing the file, but the watcher keeps watching the replaced file.
+            // reload-config creates a new watcher only if the new config has no errors. Fixing the errors must reload too
+            defer { syncConfigFileWatcher() }
             if let token: RunSessionGuard = .isServerEnabled {
                 try await runLightSession(.configAutoReload, token) {
                     _ = await reloadConfig_nonCancellable()
