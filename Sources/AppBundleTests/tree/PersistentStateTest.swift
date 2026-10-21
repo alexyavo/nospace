@@ -48,4 +48,11 @@ final class PersistentStateTest: XCTestCase {
         let workspace = world.workspaces.first { $0.name == "1" }.orDie()
         assertEquals(workspace.rootTilingNode?.children.count, 1)
     }
+
+    func testStateFileWithoutMonitorProfilesCanBeRead() throws {
+        let json = #"{"version": 1, "displaySetups": {"laptop": {"visibleWorkspaces": {"laptop": "1"}, "workspaceMonitors": {"1": "laptop"}}}}"#
+        let state = try JSONDecoder().decode(PersistentState.self, from: Data(json.utf8))
+        assertNil(state.monitors)
+        assertEquals(state.displaySetups["laptop"]?.visibleWorkspaces, [MonitorUuid("laptop"): "1"])
+    }
 }

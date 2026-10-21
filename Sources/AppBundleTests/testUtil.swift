@@ -44,8 +44,8 @@ func setUpWorkspacesForTests() {
     global_layoutForNextDetectedWindow = nil
 }
 
-func testMonitor(_ uuid: String, x: Double, width: Double = 1920, isMain: Bool = false) -> MonitorInfo {
-    let rect = Rect(topLeftX: x, topLeftY: 0, width: width, height: 1080)
+func testMonitor(_ uuid: String, x: Double, width: Double = 1920, height: Double = 1080, isMain: Bool = false) -> MonitorInfo {
+    let rect = Rect(topLeftX: x, topLeftY: 0, width: width, height: height)
     return MonitorInfoImpl(
         monitorAppKitNsScreenScreensId: 1,
         uuid: MonitorUuid(uuid),

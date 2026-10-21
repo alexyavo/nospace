@@ -31,6 +31,26 @@ struct MonitorUuid: Hashable, Sendable, Codable, CodingKeyRepresentable, Compara
     }
 }
 
+/// What a monitor looks like, as it was the last time it was connected. It's persisted
+struct MonitorProfile: Equatable, Sendable, Codable {
+    let name: String
+    let topLeftX: CGFloat
+    let topLeftY: CGFloat
+    let width: CGFloat
+    let height: CGFloat
+
+    init(_ monitor: MonitorInfo) {
+        name = monitor.name
+        topLeftX = monitor.rect.topLeftX
+        topLeftY = monitor.rect.topLeftY
+        width = monitor.rect.width
+        height = monitor.rect.height
+    }
+
+    var rect: Rect { Rect(topLeftX: topLeftX, topLeftY: topLeftY, width: width, height: height) }
+    var isPortrait: Bool { width < height }
+}
+
 struct MonitorInfoImpl {
     let monitorAppKitNsScreenScreensId: Int
     let uuid: MonitorUuid

@@ -6,9 +6,9 @@ import Common
 @MainActor private var monitorToPrevVisibleWorkspace: [MonitorUuid: String] = [:]
 @MainActor private var monitorToVisibleWorkspace: [MonitorUuid: Workspace] = [:]
 @MainActor private var visibleWorkspaceToMonitor: [Workspace: MonitorUuid] = [:]
-/// The last known rect of every monitor that has been connected at least once.
-/// Workspaces of disconnected monitors are displayed on the closest connected monitor
-@MainActor private var monitorToLastKnownRect: [MonitorUuid: Rect] = [:]
+/// Every monitor that has been connected at least once. Workspaces of disconnected monitors are displayed on the
+/// monitor closest to the last known position. New display setups are matched against remembered ones by it
+@MainActor var monitorProfiles: [MonitorUuid: MonitorProfile] = [:]
 
 @MainActor private var currentDisplaySetup: DisplaySetup? = nil
 /// Key: ``DisplaySetup/key``
@@ -19,6 +19,7 @@ struct DisplaySetup: Equatable, Sendable {
     let monitors: [MonitorUuid]
 
     init(_ monitors: [MonitorUuid]) { self.monitors = monitors.sorted() }
+    init(key: String) { self.init(key.components(separatedBy: " + ").map(MonitorUuid.init)) }
 
     var key: String { monitors.map(\.raw).joined(separator: " + ") }
 }
@@ -28,6 +29,7 @@ struct DisplaySetup: Equatable, Sendable {
 struct DisplaySetupMemory: Equatable, Sendable, Codable {
     var visibleWorkspaces: [MonitorUuid: String] = [:]
     var workspaceMonitors: [String: MonitorUuid] = [:]
+    var lastActivatedAt: Date? = nil
 }
 
 // The returned workspace must be invisible and it must belong to the requested monitor
@@ -142,7 +144,7 @@ extension Workspace {
         let monitors = monitorInfos
         return monitors.first { $0.uuid == monitor }
             // The monitor is disconnected
-            ?? monitorToLastKnownRect[monitor].flatMap { $0.center.monitorApproximation(among: monitors) }
+            ?? monitorProfiles[monitor].flatMap { $0.rect.center.monitorApproximation(among: monitors) }
             ?? mainMonitorInfo
     }
 }
@@ -162,7 +164,7 @@ extension MonitorInfo {
         // `self` was captured). Don't recurse, it never terminates https://github.com/nikitabobko/AeroSpace/issues/506
         let center = rect.center
         return monitorToVisibleWorkspace
-            .compactMap { monitor, workspace in monitorToLastKnownRect[monitor].map { (workspace, ($0.center - center).vectorLength) } }
+            .compactMap { monitor, workspace in monitorProfiles[monitor].map { (workspace, ($0.rect.center - center).vectorLength) } }
             .minBy { $0.1 }?.0
             ?? getStubWorkspace(forMonitor: uuid)
     }
@@ -181,7 +183,7 @@ func resetMonitorsForTests() {
     monitorToPrevVisibleWorkspace = [:]
     monitorToVisibleWorkspace = [:]
     visibleWorkspaceToMonitor = [:]
-    monitorToLastKnownRect = [:]
+    monitorProfiles = [:]
     currentDisplaySetup = nil
     displaySetupMemories = [:]
 }
@@ -190,7 +192,7 @@ func resetMonitorsForTests() {
 func gcMonitors() {
     let monitors = monitorInfos
     for monitor in monitors {
-        monitorToLastKnownRect[monitor.uuid] = monitor.rect
+        monitorProfiles[monitor.uuid] = MonitorProfile(monitor)
     }
     let uuids = monitors.map(\.uuid)
     if monitorToVisibleWorkspace.keys.toSet() != uuids.toSet() || currentDisplaySetup != DisplaySetup(uuids) {
@@ -225,12 +227,19 @@ extension MonitorUuid {
 private func rearrangeWorkspacesOnMonitors() {
     let monitors = monitorInfos
     for monitor in monitors {
-        monitorToLastKnownRect[monitor.uuid] = monitor.rect
+        monitorProfiles[monitor.uuid] = MonitorProfile(monitor)
     }
     let newMonitors = monitors.map(\.uuid)
 
     let newDisplaySetup = DisplaySetup(newMonitors)
-    let memory = newDisplaySetup != currentDisplaySetup ? displaySetupMemories[newDisplaySetup.key] : nil
+    let isDisplaySetupChanged = newDisplaySetup != currentDisplaySetup
+    if isDisplaySetupChanged {
+        if displaySetupMemories[newDisplaySetup.key] == nil {
+            displaySetupMemories[newDisplaySetup.key] = adaptSimilarDisplaySetup(to: monitors)
+        }
+        displaySetupMemories[newDisplaySetup.key, default: DisplaySetupMemory()].lastActivatedAt = .now
+    }
+    let memory = isDisplaySetupChanged ? displaySetupMemories[newDisplaySetup.key] : nil
     currentDisplaySetup = newDisplaySetup
     if let memory {
         for (workspaceName, monitor) in memory.workspaceMonitors where newMonitors.contains(monitor) {

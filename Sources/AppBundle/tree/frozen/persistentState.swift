@@ -3,7 +3,7 @@ import Common
 
 /// The state that survives AeroSpace restarts and crashes:
 /// - The window layout. Window IDs are only valid within one boot session
-/// - The workspace-to-monitor assignment of every display setup. It survives reboots
+/// - The workspace-to-monitor assignment of every display setup and the profiles of the monitors. They survive reboots
 struct PersistentState: Codable {
     var version: Int = 1
     var bootSessionUuid: String? = nil
@@ -11,6 +11,8 @@ struct PersistentState: Codable {
     var focusedWorkspace: String? = nil
     var focusedWindowId: UInt32? = nil
     var displaySetups: [String: DisplaySetupMemory] = [:]
+    /// Optional: state files written before the field was added don't have it
+    var monitors: [MonitorUuid: MonitorProfile]? = nil
 }
 
 private let persistentStateUrl: URL = URL.applicationSupportDirectory
@@ -33,6 +35,7 @@ func loadPersistentState() {
             stateAtStartup = state
             lastPersistedData = data
             displaySetupMemories = state.displaySetups
+            monitorProfiles = state.monitors ?? [:]
         case .failure(let error):
             eprint("Can't parse \(persistentStateUrl.path): \(error)")
     }
@@ -72,7 +75,7 @@ func schedulePersistState() {
 func persistStateNow() {
     guard isPersistenceEnabled, TrayMenuModel.shared.isEnabled else { return }
     let previous = lastPersistedData.flatMap { try? JSONDecoder().decode(PersistentState.self, from: $0) }
-    var state = PersistentState(bootSessionUuid: bootSessionUuid, displaySetups: displaySetupMemories)
+    var state = PersistentState(bootSessionUuid: bootSessionUuid, displaySetups: displaySetupMemories, monitors: monitorProfiles)
     let world = FrozenWorld.freeze()
     // When the screen is locked, all windows look closed. Don't overwrite the last good layout with an empty one
     let isScreenLocked = NSWorkspace.shared.frontmostApplication?.bundleIdentifier == lockScreenAppBundleId

@@ -97,7 +97,7 @@ final class DisplayConfigurationChangeTest: XCTestCase {
 
         // Same number of monitors at the same positions, but a different external monitor
         connect([laptop, externalB])
-        assertEquals(externalB.activeWorkspace.name, "2") // Workspaces of disconnected monitors go to the closest monitor
+        assertEquals(externalB.activeWorkspace.name, "2") // The new display setup adapts the layout of the most similar one
         assertTrue(externalB.setActiveWorkspace(Workspace.get(byName: "3")))
 
         connect([laptop, externalA])
@@ -107,6 +107,57 @@ final class DisplayConfigurationChangeTest: XCTestCase {
         connect([laptop, externalB])
         assertEquals(laptop.activeWorkspace.name, "1")
         assertEquals(externalB.activeWorkspace.name, "3")
+    }
+
+    func testNewDeskAdaptsTheLayoutOfTheMostSimilarDisplaySetup() {
+        // The old desk: laptop | regular | vertical
+        let laptop = testMonitor("laptop", x: 0, width: 1496, height: 967, isMain: true)
+        let oldRegular = testMonitor("old-regular", x: 1496, width: 2560, height: 1440)
+        let oldVertical = testMonitor("old-vertical", x: 4056, width: 1440, height: 2560)
+        connect([laptop, oldRegular, oldVertical])
+        for (workspace, monitor) in [("C", laptop), ("1", laptop), ("D", oldRegular), ("A", oldRegular), ("Q", oldVertical)] {
+            assertTrue(monitor.setActiveWorkspace(Workspace.get(byName: workspace)))
+        }
+        connect([laptop]) // Undocked
+
+        // The new desk: vertical | regular | laptop. The external monitors have never been connected before
+        let newVertical = testMonitor("new-vertical", x: -1440, width: 1440, height: 2560)
+        let newRegular = testMonitor("new-regular", x: 0, width: 3008, height: 1692, isMain: true)
+        let laptopOnTheRight = testMonitor("laptop", x: 3008, width: 1496, height: 967)
+        connect([newVertical, newRegular, laptopOnTheRight])
+
+        assertEquals(newVertical.activeWorkspace.name, "Q")
+        assertEquals(newRegular.activeWorkspace.name, "A")
+        assertEquals(laptopOnTheRight.activeWorkspace.name, "1")
+        assertEquals(Workspace.get(byName: "D").workspaceMonitor.uuid, newRegular.uuid)
+        assertEquals(Workspace.get(byName: "C").workspaceMonitor.uuid, laptop.uuid)
+    }
+
+    func testAlikeMonitorsArePairedByPosition() {
+        let laptop = testMonitor("laptop", x: 0, isMain: true)
+        connect([laptop, testMonitor("home-left", x: 1920), testMonitor("home-right", x: 3840)])
+        assertTrue(testMonitor("home-left", x: 1920).setActiveWorkspace(Workspace.get(byName: "L")))
+        assertTrue(testMonitor("home-right", x: 3840).setActiveWorkspace(Workspace.get(byName: "R")))
+
+        let officeLeft = testMonitor("office-left", x: 1920)
+        let officeRight = testMonitor("office-right", x: 3840)
+        connect([laptop, officeRight, officeLeft])
+        assertEquals(officeLeft.activeWorkspace.name, "L")
+        assertEquals(officeRight.activeWorkspace.name, "R")
+    }
+
+    func testMostRecentOfEquallySimilarDisplaySetupsIsAdapted() {
+        let laptop = testMonitor("laptop", x: 0, isMain: true)
+        let home = testMonitor("home", x: 1920)
+        let office = testMonitor("office", x: 1920)
+        connect([laptop, home])
+        assertTrue(home.setActiveWorkspace(Workspace.get(byName: "H")))
+        connect([laptop, office])
+        assertTrue(office.setActiveWorkspace(Workspace.get(byName: "O")))
+
+        let hotel = testMonitor("hotel", x: 1920)
+        connect([laptop, hotel])
+        assertEquals(hotel.activeWorkspace.name, "O")
     }
 }
 
