@@ -99,8 +99,11 @@ open class TreeNode: Equatable, AeroAny {
     private func unbindIfBound() -> BindingData? {
         guard let _parent else { return nil }
 
-        let index = _parent._children.remove(element: self) ?? dieT("Can't find child in its parent")
-        check(_parent._mruChildren.remove(self))
+        let index = _parent._children.remove(element: self) ?? {
+            recoverFromBug("Can't find child in its parent")
+            return _parent._children.count
+        }()
+        checkOrRecover(_parent._mruChildren.remove(self))
         self._parent = nil
         unboundStacktrace = getStringStacktrace()
 
@@ -117,9 +120,13 @@ open class TreeNode: Equatable, AeroAny {
 
     var mruChildren: MruStack<TreeNode> { _mruChildren }
 
+    @MainActor
     @discardableResult
     func unbindFromParent() -> BindingData {
-        unbindIfBound() ?? dieT("\(self) is already unbound. The stacktrace where it was unbound:\n\(unboundStacktrace.prettyDescription)")
+        if let result = unbindIfBound() { return result }
+        // Rebinding to NilTreeNode is a noop. Unbound windows are rebound by refresh()
+        recoverFromBug("\(self) is already unbound. The stacktrace where it was unbound:\n\(unboundStacktrace.prettyDescription)")
+        return BindingData(parent: NilTreeNode.instance, adaptiveWeight: adaptiveWeight, index: INDEX_BIND_LAST)
     }
 
     nonisolated public static func == (lhs: TreeNode, rhs: TreeNode) -> Bool {

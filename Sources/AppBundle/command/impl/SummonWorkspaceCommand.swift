@@ -19,7 +19,8 @@ struct SummonWorkspaceCommand: Command {
         if monitor.setActiveWorkspace(workspace) {
             if let prevMonitor {
                 let stubWorkspace = getStubWorkspace(for: prevMonitor)
-                check(
+                // On failure, the monitor is left without visible workspace. rearrangeWorkspacesOnMonitors repairs it
+                checkOrRecover(
                     prevMonitor.setActiveWorkspace(stubWorkspace),
                     "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
                 )

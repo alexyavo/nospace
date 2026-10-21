@@ -50,8 +50,9 @@ func runHeavyCompleteRefreshSession(
     }
     switch res {
         case .success(()): schedulePersistState()
-        case .failure(let err as CancellationError): check(assumeCancellable, "Non cancellable refresh session was canceled: \(err) (\(type(of: err)))")
-        case .failure(let err): die("Illegal error: \(err)")
+        case .failure(let err as CancellationError): checkOrRecover(assumeCancellable, "Non cancellable refresh session was canceled: \(err) (\(type(of: err)))")
+        // The next refresh session starts from scratch: it re-reads windows, monitors and focus from macOS
+        case .failure(let err): recoverFromBug("Illegal error: \(err)")
     }
 }
 
@@ -135,6 +136,11 @@ private func refresh() async throws {
         for windowId in windowIds {
             try await MacWindow.getOrRegister(windowId: windowId, macApp: app)
         }
+    }
+    // Rebuild the tree: alive windows must belong to it. Otherwise, they are neither laid out nor hidden
+    for window in MacWindow.allWindows where !window.isBound {
+        recoverFromBug("\(window.windowId) of \(window.app.name ?? "") is alive but unbound. Rebinding it to the focused workspace")
+        try await window.relayoutWindow(on: focus.workspace, .cancellable)
     }
 
     // Garbage collect workspaces after apps, because workspaces contain apps.

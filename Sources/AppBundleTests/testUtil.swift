@@ -26,6 +26,7 @@ func setUpWorkspacesForTests() {
     config.persistentWorkspaces = []
 
     resetMonitorsForTests()
+    unsafe allowRecoveryFromBugsInTests = false
     for workspace in Workspace.all {
         for child in workspace.children {
             child.unbindFromParent()

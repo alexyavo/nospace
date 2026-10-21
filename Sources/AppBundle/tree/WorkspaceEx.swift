@@ -14,7 +14,7 @@ extension Workspace {
             case 1:
                 return containers.singleOrNil().orDie()
             default:
-                die("Workspace must contain zero or one tiling container as its child")
+                return mergeContainers(containers, "Workspace must contain zero or one tiling container as its child")
         }
     }
 
@@ -29,7 +29,7 @@ extension Workspace {
         return switch containers.count {
             case 0: FloatingWindowsContainer(parent: self)
             case 1: containers.singleOrNil().orDie()
-            default: dieT("Workspace must contain zero or one FloatingWindowsContainer")
+            default: mergeContainers(containers, "Workspace must contain zero or one FloatingWindowsContainer")
         }
     }
 
@@ -38,7 +38,7 @@ extension Workspace {
         return switch containers.count {
             case 0: MacosFullscreenWindowsContainer(parent: self)
             case 1: containers.singleOrNil().orDie()
-            default: dieT("Workspace must contain zero or one MacosFullscreenWindowsContainer")
+            default: mergeContainers(containers, "Workspace must contain zero or one MacosFullscreenWindowsContainer")
         }
     }
 
@@ -47,7 +47,7 @@ extension Workspace {
         return switch containers.count {
             case 0: MacosHiddenAppsWindowsContainer(parent: self)
             case 1: containers.singleOrNil().orDie()
-            default: dieT("Workspace must contain zero or one MacosHiddenAppsWindowsContainer")
+            default: mergeContainers(containers, "Workspace must contain zero or one MacosHiddenAppsWindowsContainer")
         }
     }
 
@@ -58,4 +58,18 @@ extension Workspace {
             .compactMap { $0.resolveMonitor(sortedMonitors: sortedMonitors) }
             .first
     }
+}
+
+/// Rebuilds the broken tree: moves the children of the duplicate containers into the first container
+@MainActor
+private func mergeContainers<T: NonLeafTreeNodeObject>(_ containers: [T], _ bug: String) -> T {
+    recoverFromBug(bug)
+    let first = containers.first.orDie()
+    for duplicate in containers.dropFirst() {
+        for child in duplicate.children {
+            child.bind(to: first, adaptiveWeight: WEIGHT_AUTO, index: INDEX_BIND_LAST)
+        }
+        duplicate.unbindFromParent()
+    }
+    return first
 }

@@ -47,7 +47,13 @@ private func getStubWorkspace(forMonitor monitor: MonitorUuid) -> Workspace {
     {
         return candidate
     }
-    return (1 ... Int.max).lazy
+    return getEmptyUnassignedWorkspace()
+}
+
+/// The returned workspace can be assigned to any monitor
+@MainActor
+private func getEmptyUnassignedWorkspace() -> Workspace {
+    (1 ... Int.max).lazy
         .map { Workspace.get(byName: String($0)) }
         .first { $0.isEffectivelyEmpty && !$0.isVisible && !config.persistentWorkspaces.contains($0.name) && $0.forceAssignedMonitor == nil }
         .orDie("Can't create empty workspace")
@@ -254,8 +260,11 @@ private func rearrangeWorkspacesOnMonitors() {
     }
     for newMonitor in monitorsWithoutWorkspace {
         let stubWorkspace = getStubWorkspace(forMonitor: newMonitor)
-        check(newMonitor.setActiveWorkspace(stubWorkspace),
-              "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(newMonitor)")
+        if !checkOrRecover(newMonitor.setActiveWorkspace(stubWorkspace),
+                           "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(newMonitor)")
+        {
+            _ = newMonitor.setActiveWorkspace(getEmptyUnassignedWorkspace())
+        }
     }
     rememberDisplaySetup()
 }
