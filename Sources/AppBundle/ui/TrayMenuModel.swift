@@ -11,8 +11,7 @@ public final class TrayMenuModel: ObservableObject {
     /// Is "layouting" enabled
     @Published var isEnabled: Bool = true
     @Published var workspaces: [WorkspaceViewModel] = []
-    @Published var experimentalUISettings: ExperimentalUISettings = ExperimentalUISettings()
-    @Published var sponsorshipMessage: String = sponsorshipPrompts.randomElement().orDie()
+    @Published var windowTitles: [UInt32: String] = [:]
     @Published var lastReloadConfigContainedWarnings: Bool = false
     @Published var axPermissionStatus: AxPermissionStatus = .waitingWithPrompt
 }
@@ -34,24 +33,15 @@ enum AxPermissionStatus: Equatable {
             return ($0.activeWorkspace == focus.workspace && sortedMonitors.count > 1 ? "*" : "") + activeWorkspaceName
         }
         .joined(separator: " │ ")
-    TrayMenuModel.shared.workspaces = Workspace.all.map {
-        let apps = $0.allLeafWindowsRecursive.map { $0.app.name?.takeIf { !$0.isEmpty } }.filterNotNil().toSet()
-        let dash = " - "
-        let suffix = switch true {
-            case !apps.isEmpty: dash + apps.sorted().joinTruncating(separator: ", ", length: 25)
-            case $0.isVisible: dash + $0.workspaceMonitor.name
-            default: ""
+    TrayMenuModel.shared.workspaces = Workspace.all.compactMap { workspace in
+        let windows = workspace.allLeafWindowsRecursive.map {
+            WindowViewModel(windowId: $0.windowId, appName: $0.app.name ?? "", isFocused: focus.windowOrNil == $0)
         }
-        let hasFullscreenWindows = $0.allLeafWindowsRecursive.contains { $0.isFullscreen }
-        return WorkspaceViewModel(
-            name: $0.name,
-            suffix: suffix,
-            isFocused: focus.workspace == $0,
-            isEffectivelyEmpty: $0.isEffectivelyEmpty,
-            isVisible: $0.isVisible,
-            hasFullscreenWindows: hasFullscreenWindows,
-        )
+        let isFocused = focus.workspace == workspace
+        if windows.isEmpty && !isFocused && !config.showEmptyWorkspacesInMenu { return nil }
+        return WorkspaceViewModel(name: workspace.name, isFocused: isFocused, windows: windows)
     }
+    scheduleMenuWindowTitlesRefresh()
     var items = sortedMonitors.map {
         let hasFullscreenWindows = $0.activeWorkspace.allLeafWindowsRecursive.contains { $0.isFullscreen }
         return TrayItem(
@@ -72,11 +62,35 @@ enum AxPermissionStatus: Equatable {
 
 struct WorkspaceViewModel: Hashable {
     let name: String
-    let suffix: String
     let isFocused: Bool
-    let isEffectivelyEmpty: Bool
-    let isVisible: Bool
-    let hasFullscreenWindows: Bool
+    let windows: [WindowViewModel]
+}
+
+struct WindowViewModel: Hashable {
+    let windowId: UInt32
+    let appName: String
+    let isFocused: Bool
+}
+
+@MainActor private var windowTitlesTask: Task<(), any Error>? = nil
+
+/// Window titles are AX calls, so the menu shows cached titles.
+/// Titles change without events that AeroSpace observes (e.g. switching a browser tab or a tmux session),
+/// so they are refreshed a second after every refresh session, and right away when the menu opens
+@MainActor func scheduleMenuWindowTitlesRefresh(after delay: Duration = .seconds(1)) {
+    if isUnitTest || delay > .zero && windowTitlesTask != nil { return }
+    windowTitlesTask?.cancel()
+    windowTitlesTask = Task.startUnstructured { @MainActor in
+        try await Task.sleep(for: delay)
+        windowTitlesTask = nil
+        var titles: [UInt32: String] = [:]
+        for window in Workspace.all.flatMap(\.allLeafWindowsRecursive) {
+            titles[window.windowId] = try? await window.getTitle(.cancellable)
+        }
+        if TrayMenuModel.shared.windowTitles != titles {
+            TrayMenuModel.shared.windowTitles = titles
+        }
+    }
 }
 
 enum TrayItemType: String, Hashable {

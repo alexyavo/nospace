@@ -5,14 +5,16 @@ import SwiftUI
 @MainActor
 public func menuBar(viewModel: TrayMenuModel) -> some Scene { // todo should it be converted to "SwiftUI struct"?
     MenuBarExtra {
-        let shortIdentification = "\(aeroSpaceAppName) v\(aeroSpaceAppVersion) \(gitShortHash)"
-        let identification      = "\(aeroSpaceAppName) v\(aeroSpaceAppVersion) \(gitHash)"
-        Text(shortIdentification)
-        Button("Copy to clipboard") { identification.copyToClipboard() }
-            .keyboardShortcut("C", modifiers: .command)
-        Divider()
-
         if viewModel.axPermissionStatus == .granted {
+            Button(viewModel.isEnabled ? "Disable" : "Enable") {
+                Task.startUnstructured {
+                    try await runLightSession(.menuBarButton, .forceRun) {
+                        _ = await EnableCommand(args: EnableCmdArgs(rawArgs: [], targetState: .toggle))
+                            .run(.defaultEnv, .emptyStdin)
+                    }
+                }
+            }.keyboardShortcut("E", modifiers: .command)
+            Divider()
             if let token: RunSessionGuard = .isServerEnabled, viewModel.lastReloadConfigContainedWarnings {
                 Button {
                     Task.startUnstructured {
@@ -27,39 +29,26 @@ public func menuBar(viewModel: TrayMenuModel) -> some Scene { // todo should it 
                 Divider()
             }
             if let token: RunSessionGuard = .isServerEnabled {
-                Text("Workspaces:")
-                ForEach(viewModel.workspaces, id: \.name) { workspace in
+                let rows = windowMenuRows(viewModel)
+                ForEach(rows) { row in
                     Button {
                         Task.startUnstructured {
-                            try await runLightSession(.menuBarButton, token) { _ = Workspace.get(byName: workspace.name).focusWorkspace() }
+                            try await runLightSession(.menuBarButton, token) {
+                                if let window = row.windowId.flatMap({ Window.get(byId: $0) }) {
+                                    _ = window.focusWindow()
+                                } else {
+                                    _ = Workspace.get(byName: row.workspaceName).focusWorkspace()
+                                }
+                            }
                         }
                     } label: {
-                        Toggle(isOn: .constant(workspace.isFocused)) {
-                            Text(workspace.name + workspace.suffix).font(.system(.body, design: .monospaced))
+                        Toggle(isOn: .constant(row.isChecked)) {
+                            Text(row.text).font(.system(.body, design: .monospaced))
                         }
                     }
                 }
-                Divider()
+                if !rows.isEmpty { Divider() }
             }
-            Button {
-                NSWorkspace.shared.open(URL(string: "https://github.com/sponsors/nikitabobko").orDie())
-                viewModel.sponsorshipMessage = sponsorshipPrompts.randomElement().orDie()
-            } label: {
-                Text("Sponsor AeroSpace on GitHub")
-                Text(viewModel.sponsorshipMessage)
-            }
-            Divider()
-            Button(viewModel.isEnabled ? "Disable" : "Enable") {
-                Task.startUnstructured {
-                    try await runLightSession(.menuBarButton, .forceRun) {
-                        _ = await EnableCommand(args: EnableCmdArgs(rawArgs: [], targetState: .toggle))
-                            .run(.defaultEnv, .emptyStdin)
-                    }
-                }
-            }.keyboardShortcut("E", modifiers: .command)
-            getExperimentalUISettingsMenu(viewModel: viewModel)
-            openConfigButton()
-            reloadConfigButton(warningsAsErrors: false)
         } else {
             Button("AeroSpace requires accessibility permission to move windows") {
                 viewModel.axPermissionStatus = .waitingWithPrompt
@@ -85,6 +74,54 @@ public func menuBar(viewModel: TrayMenuModel) -> some Scene { // todo should it 
                     .aspectRatio(contentMode: .fit)
         }
     }
+}
+
+struct WindowMenuRow: Identifiable {
+    let id: String
+    let text: String
+    let isChecked: Bool
+    let workspaceName: String
+    let windowId: UInt32?
+}
+
+/// One row per window: the workspace name is on the row of its first window. Empty workspaces get a row of their own
+///   A  Waterfox — GitHub
+///      Waterfox — Inbox
+///   Q  WezTerm — tmux: main
+@MainActor
+func windowMenuRows(_ viewModel: TrayMenuModel) -> [WindowMenuRow] {
+    let nameWidth = viewModel.workspaces.map(\.name.count).max() ?? 0
+    return viewModel.workspaces.flatMap { workspace -> [WindowMenuRow] in
+        if workspace.windows.isEmpty {
+            return [WindowMenuRow(id: "workspace " + workspace.name, text: workspace.name, isChecked: workspace.isFocused, workspaceName: workspace.name, windowId: nil)]
+        }
+        let hasFocusedWindow = workspace.windows.contains(where: \.isFocused)
+        return workspace.windows.enumerated().map { index, window in
+            let column = index == 0 ? workspace.name.padding(toLength: nameWidth, withPad: " ", startingAt: 0) : String(repeating: " ", count: nameWidth)
+            return WindowMenuRow(
+                id: "window \(window.windowId)",
+                text: column + "  " + menuWindowTitle(appName: window.appName, title: viewModel.windowTitles[window.windowId]),
+                isChecked: window.isFocused || workspace.isFocused && !hasFocusedWindow && index == 0,
+                workspaceName: workspace.name,
+                windowId: window.windowId,
+            )
+        }
+    }
+}
+
+private let maxMenuWindowTitleLength = 60
+
+/// "Waterfox — GitHub". Drops the app name that many apps add to their window titles: "GitHub - Google Chrome"
+func menuWindowTitle(appName: String, title: String?) -> String {
+    var title = title ?? ""
+    if !appName.isEmpty {
+        for separator in [" - ", " — ", " – "] {
+            if title.hasSuffix(separator + appName) { title = String(title.dropLast(separator.count + appName.count)) }
+            if title.hasPrefix(appName + separator) { title = String(title.dropFirst(appName.count + separator.count)) }
+        }
+    }
+    let text = title.isEmpty || title == appName ? appName : "\(appName) — \(title)"
+    return text.count > maxMenuWindowTitleLength ? String(text.prefix(maxMenuWindowTitleLength - 1)) + "…" : text
 }
 
 @MainActor @ViewBuilder
