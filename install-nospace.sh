@@ -29,7 +29,9 @@ if ! test -x "$xcodegen"; then
     unzip -q .deps/xcodegen/zip.zip -d .deps/xcodegen
 fi
 
-version="$(git describe --tags --always | sed 's/^v//')-nospace"
+# The latest upstream release without the 'v' prefix and the '-Beta' suffix: v0.21.3-Beta -> 0.21.3
+# The exact commit is still reported by 'nospace --version' (gitHashGenerated.swift)
+version="$(git describe --tags --abbrev=0 | sed -E 's/^v//; s/-.*$//')"
 generated_files=(
     Sources/Common/versionGenerated.swift
     Sources/Common/gitHashGenerated.swift
