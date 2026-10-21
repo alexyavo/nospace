@@ -66,6 +66,8 @@ final class Workspace: TreeNode, NonLeafTreeNodeObject, Hashable, Comparable {
     nonisolated private let nameLogicalSegments: StringLogicalSegments
     /// `assignedMonitor` must be interpreted only when the workspace is invisible
     fileprivate var assignedMonitor: MonitorUuid? = nil
+    /// The orientation of the monitor that the tiling layout is arranged for. See ``fitLayoutOrientation(to:)``
+    var layoutMonitorOrientation: Orientation? = nil
 
     @MainActor
     private init(_ name: String) {

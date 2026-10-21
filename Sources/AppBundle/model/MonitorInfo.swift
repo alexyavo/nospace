@@ -79,6 +79,11 @@ protocol MonitorInfo: AeroAny {
     var isMain: Bool { get }
 }
 
+extension MonitorInfo {
+    /// `.h` for wide monitors, `.v` for tall (portrait) ones. The exact aspect ratio doesn't matter
+    var orientation: Orientation { width >= height ? .h : .v }
+}
+
 final class LazyMonitorInfo: MonitorInfo {
     private let screen: NSScreen
     let monitorAppKitNsScreenScreensId: Int

@@ -49,6 +49,19 @@ final class PersistentStateTest: XCTestCase {
         assertEquals(workspace.rootTilingNode?.children.count, 1)
     }
 
+    func testLayoutMonitorOrientationIsRestored() async throws {
+        let workspace = Workspace.get(byName: "1")
+        workspace.rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0)
+        }
+        workspace.layoutMonitorOrientation = .v
+        let data = try JSONEncoder().encode(FrozenWorld.freeze())
+
+        workspace.layoutMonitorOrientation = .h
+        try await restore(try JSONDecoder().decode(FrozenWorld.self, from: data))
+        assertEquals(workspace.layoutMonitorOrientation, .v)
+    }
+
     func testStateFileWithoutMonitorProfilesCanBeRead() throws {
         let json = #"{"version": 1, "displaySetups": {"laptop": {"visibleWorkspaces": {"laptop": "1"}, "workspaceMonitors": {"1": "laptop"}}}}"#
         let state = try JSONDecoder().decode(PersistentState.self, from: Data(json.utf8))

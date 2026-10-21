@@ -17,6 +17,12 @@ Commands and the config format are the same as in AeroSpace, so the AeroSpace do
   displays are connected, disconnected or rearranged
 - The workspace-to-monitor assignment is remembered for every display setup (e.g. "the laptop alone", "the laptop and
   two external monitors") and restored once the setup is active again
+- A display setup that has never been active before (e.g. a new desk) gets the assignment of the most similar remembered
+  one. Monitors are paired by orientation and resolution rather than by position: the vertical monitor of the new desk
+  gets the workspaces of the vertical monitor of the old desk, wherever it's placed
+- When a workspace is displayed on a monitor of the other orientation (wide vs. vertical), its layout is transposed:
+  windows side by side get stacked top to bottom in the same order, and vice versa. The exact aspect ratio doesn't
+  matter, so moving between 16:10 and 16:9 monitors changes nothing
 - The window layout is saved to disk and restored after a restart or a crash
 - Broken internal state is repaired and logged (`~/Library/Logs/nospace/recovered-bugs.log`) instead of crashing
 

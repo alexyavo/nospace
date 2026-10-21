@@ -26,6 +26,8 @@ struct FrozenWorkspace: Sendable, Codable {
     let rootTilingNode: FrozenContainer?
     let floatingWindows: [FrozenWindow]
     let macosUnconventionalWindows: [FrozenWindow]
+    /// See ``Workspace/layoutMonitorOrientation``. Optional: state files written before the field was added don't have it
+    let layoutMonitorOrientation: Orientation?
 
     init(
         name: String,
@@ -33,12 +35,14 @@ struct FrozenWorkspace: Sendable, Codable {
         rootTilingNode: FrozenContainer?,
         floatingWindows: [FrozenWindow],
         macosUnconventionalWindows: [FrozenWindow],
+        layoutMonitorOrientation: Orientation?,
     ) {
         self.name = name
         self.monitor = monitor
         self.rootTilingNode = rootTilingNode
         self.floatingWindows = floatingWindows
         self.macosUnconventionalWindows = macosUnconventionalWindows
+        self.layoutMonitorOrientation = layoutMonitorOrientation
     }
 
     @MainActor init(_ workspace: Workspace) {
@@ -49,6 +53,7 @@ struct FrozenWorkspace: Sendable, Codable {
         macosUnconventionalWindows =
             workspace.macOsNativeHiddenAppsWindowsContainer.children.map { FrozenWindow($0 as! Window) } +
             workspace.macOsNativeFullscreenWindowsContainer.children.map { FrozenWindow($0 as! Window) }
+        layoutMonitorOrientation = workspace.layoutMonitorOrientation
     }
 }
 
@@ -64,6 +69,7 @@ extension FrozenWorkspace {
             rootTilingNode: rootTilingNode?.filterWindows(predicate),
             floatingWindows: floatingWindows.filter(predicate),
             macosUnconventionalWindows: macosUnconventionalWindows.filter(predicate),
+            layoutMonitorOrientation: layoutMonitorOrientation,
         )
     }
 }
@@ -113,6 +119,9 @@ private func collectAllWindowIdsRecursive(_ container: FrozenContainer) -> [UInt
         let potentialOrphans = prevRoot.allLeafWindowsRecursive
         prevRoot.unbindFromParent()
         restoreTreeRecursive(frozenContainer: rootTilingNode, parent: workspace, index: INDEX_BIND_LAST)
+        if let orientation = frozenWorkspace.layoutMonitorOrientation {
+            workspace.layoutMonitorOrientation = orientation
+        }
         for window in (potentialOrphans - workspace.rootTilingContainer.allLeafWindowsRecursive) {
             try await window.relayoutWindow(on: workspace, .cancellable, forceTile: true)
         }

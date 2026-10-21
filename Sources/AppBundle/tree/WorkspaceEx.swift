@@ -5,17 +5,31 @@ extension Workspace {
         let containers = children.filterIsInstance(of: TilingContainer.self)
         switch containers.count {
             case 0:
+                let monitorOrientation = workspaceMonitor.orientation
                 let orientation: Orientation = switch config.defaultRootContainerOrientation {
                     case .horizontal: .h
                     case .vertical: .v
-                    case .auto: workspaceMonitor.then { $0.width >= $0.height } ? .h : .v
+                    case .auto: monitorOrientation
                 }
+                layoutMonitorOrientation = monitorOrientation
                 return TilingContainer(parent: self, adaptiveWeight: 1, orientation, config.defaultRootContainerLayout, index: INDEX_BIND_LAST)
             case 1:
                 return containers.singleOrNil().orDie()
             default:
                 return mergeContainers(containers, "Workspace must contain zero or one tiling container as its child")
         }
+    }
+
+    /// The tiling layout is arranged for a wide or for a tall monitor. When the workspace is displayed on a monitor of the
+    /// other kind (e.g. it's moved from a regular monitor to a vertical one), the layout is transposed: windows side by
+    /// side get stacked top to bottom, the leftmost window becomes the topmost one, and vice versa
+    @MainActor
+    func fitLayoutOrientation(to monitor: MonitorInfo) {
+        let root = rootTilingContainer // Creates the root container for the monitor if there is none
+        if let layoutMonitorOrientation, layoutMonitorOrientation != monitor.orientation {
+            root.transpose()
+        }
+        layoutMonitorOrientation = monitor.orientation
     }
 
     @MainActor

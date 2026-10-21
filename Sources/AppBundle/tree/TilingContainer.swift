@@ -45,6 +45,15 @@ extension TilingContainer {
         }
     }
 
+    /// Swaps horizontal and vertical in the whole subtree: the leftmost child becomes the topmost one, and vice versa.
+    /// Children keep their weights, so they keep their proportions
+    func transpose() {
+        _orientation = orientation.opposite
+        for child in children {
+            (child as? TilingContainer)?.transpose()
+        }
+    }
+
     func normalizeOppositeOrientationForNestedContainers() {
         if orientation == (parent as? TilingContainer)?.orientation {
             _orientation = orientation.opposite

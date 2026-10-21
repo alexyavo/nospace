@@ -159,6 +159,66 @@ final class DisplayConfigurationChangeTest: XCTestCase {
         connect([laptop, hotel])
         assertEquals(hotel.activeWorkspace.name, "O")
     }
+
+    func testLayoutIsTransposedOnMonitorOfTheOtherOrientation() {
+        let wide = testMonitor("wide", x: 0, width: 2560, height: 1440, isMain: true)
+        let tall = testMonitor("tall", x: 2560, width: 1440, height: 2560)
+        connect([wide, tall])
+        let workspace = Workspace.get(byName: "1")
+        assertTrue(wide.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: wide)
+        workspace.rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0, adaptiveWeight: 2)
+            TilingContainer.newVTiles(parent: $0, adaptiveWeight: 1).apply {
+                TestWindow.new(id: 2, parent: $0)
+                TestWindow.new(id: 3, parent: $0)
+            }
+        }
+        let original: LayoutDescription = .h_tiles([.window(1), .v_tiles([.window(2), .window(3)])])
+        assertEquals(workspace.rootTilingContainer.layoutDescription, original)
+
+        // Moved to the vertical monitor: the leftmost window becomes the topmost one, and it keeps its proportion
+        assertTrue(tall.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: tall)
+        assertEquals(workspace.rootTilingContainer.layoutDescription, .v_tiles([.window(1), .h_tiles([.window(2), .window(3)])]))
+        assertEquals(Window.get(byId: 1).orDie().getWeight(.v), 2)
+
+        assertTrue(wide.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: wide)
+        assertEquals(workspace.rootTilingContainer.layoutDescription, original)
+    }
+
+    func testLayoutIsKeptOnMonitorOfTheSameOrientation() {
+        let wide16x10 = testMonitor("16:10", x: 0, width: 1728, height: 1080, isMain: true)
+        let wide16x9 = testMonitor("16:9", x: 1728, width: 2560, height: 1440)
+        connect([wide16x10, wide16x9])
+        let workspace = Workspace.get(byName: "1")
+        assertTrue(wide16x10.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: wide16x10)
+        workspace.rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0)
+            TestWindow.new(id: 2, parent: $0)
+        }
+
+        assertTrue(wide16x9.setActiveWorkspace(workspace))
+        workspace.fitLayoutOrientation(to: wide16x9)
+        assertEquals(workspace.rootTilingContainer.layoutDescription, .h_tiles([.window(1), .window(2)]))
+    }
+
+    func testWorkspaceCreatedOnVerticalMonitorIsNotTransposed() {
+        config.defaultRootContainerOrientation = .auto
+        let tall = testMonitor("tall", x: 0, width: 1440, height: 2560, isMain: true)
+        connect([tall])
+        let workspace = Workspace.get(byName: "new")
+        assertTrue(tall.setActiveWorkspace(workspace))
+        workspace.rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0)
+            TestWindow.new(id: 2, parent: $0)
+        }
+
+        workspace.fitLayoutOrientation(to: tall)
+        assertEquals(workspace.rootTilingContainer.layoutDescription, .v_tiles([.window(1), .window(2)]))
+    }
 }
 
 @MainActor
