@@ -9,7 +9,7 @@ import Common
 /// so that once the screen is unlocked, AeroSpace could restore windows to where they were
 @MainActor private var closedWindowsCache = FrozenWorld(workspaces: [], monitors: [], windowIds: [])
 
-struct FrozenMonitor: Sendable {
+struct FrozenMonitor: Sendable, Codable {
     let uuid: MonitorUuid
     let visibleWorkspace: String
 
@@ -19,12 +19,27 @@ struct FrozenMonitor: Sendable {
     }
 }
 
-struct FrozenWorkspace: Sendable {
+struct FrozenWorkspace: Sendable, Codable {
     let name: String
     let monitor: FrozenMonitor // todo drop this property, once monitor to workspace assignment migrates to TreeNode
-    let rootTilingNode: FrozenContainer
+    /// nil only if all the windows were filtered out with ``filterWindows(_:)``
+    let rootTilingNode: FrozenContainer?
     let floatingWindows: [FrozenWindow]
     let macosUnconventionalWindows: [FrozenWindow]
+
+    init(
+        name: String,
+        monitor: FrozenMonitor,
+        rootTilingNode: FrozenContainer?,
+        floatingWindows: [FrozenWindow],
+        macosUnconventionalWindows: [FrozenWindow],
+    ) {
+        self.name = name
+        self.monitor = monitor
+        self.rootTilingNode = rootTilingNode
+        self.floatingWindows = floatingWindows
+        self.macosUnconventionalWindows = macosUnconventionalWindows
+    }
 
     @MainActor init(_ workspace: Workspace) {
         name = workspace.name
@@ -37,27 +52,52 @@ struct FrozenWorkspace: Sendable {
     }
 }
 
+extension FrozenWorkspace {
+    var allWindowIds: [UInt32] {
+        (rootTilingNode.map(collectAllWindowIdsRecursive) ?? []) + floatingWindows.map(\.id) + macosUnconventionalWindows.map(\.id)
+    }
+
+    func filterWindows(_ predicate: (FrozenWindow) -> Bool) -> FrozenWorkspace {
+        FrozenWorkspace(
+            name: name,
+            monitor: monitor,
+            rootTilingNode: rootTilingNode?.filterWindows(predicate),
+            floatingWindows: floatingWindows.filter(predicate),
+            macosUnconventionalWindows: macosUnconventionalWindows.filter(predicate),
+        )
+    }
+}
+
+private func collectAllWindowIdsRecursive(_ container: FrozenContainer) -> [UInt32] {
+    container.children.flatMap {
+        switch $0 {
+            case .window(let w): [w.id]
+            case .container(let c): collectAllWindowIdsRecursive(c)
+        }
+    }
+}
+
 @MainActor func cacheClosedWindowIfNeeded() {
-    let allWs = Workspace.all
-    let allWindowIds = allWs.flatMap { collectAllWindowIdsRecursive($0) }.toSet()
+    let allWindowIds = Workspace.all.flatMap { collectAllWindowIdsRecursive($0) }.toSet()
     if allWindowIds.isSubset(of: closedWindowsCache.windowIds) {
         return // already cached
     }
-    closedWindowsCache = FrozenWorld(
-        workspaces: allWs.map { FrozenWorkspace($0) },
-        monitors: monitorInfos.map(FrozenMonitor.init),
-        windowIds: allWindowIds,
-    )
+    closedWindowsCache = .freeze()
 }
 
 @MainActor func restoreClosedWindowsCacheIfNeeded(newlyDetectedWindow: Window) async throws -> Bool {
     if !closedWindowsCache.windowIds.contains(newlyDetectedWindow.windowId) {
         return false
     }
+    try await restore(closedWindowsCache)
+    return true
+}
+
+@MainActor func restore(_ world: FrozenWorld) async throws {
     let monitors = monitorInfos
     let uuidToMonitor = monitors.grouped { $0.uuid }
 
-    for frozenWorkspace in closedWindowsCache.workspaces {
+    for frozenWorkspace in world.workspaces {
         let workspace = Workspace.get(byName: frozenWorkspace.name)
         _ = uuidToMonitor[frozenWorkspace.monitor.uuid]?
             .singleOrNil()?
@@ -68,21 +108,21 @@ struct FrozenWorkspace: Sendable {
         for frozenWindow in frozenWorkspace.macosUnconventionalWindows { // Will get fixed by normalizations
             MacWindow.get(byId: frozenWindow.id)?.bindAsFloatingWindow(to: workspace)
         }
+        guard let rootTilingNode = frozenWorkspace.rootTilingNode else { continue }
         let prevRoot = workspace.rootTilingContainer // Save prevRoot into a variable to avoid it being garbage collected earlier than needed
         let potentialOrphans = prevRoot.allLeafWindowsRecursive
         prevRoot.unbindFromParent()
-        restoreTreeRecursive(frozenContainer: frozenWorkspace.rootTilingNode, parent: workspace, index: INDEX_BIND_LAST)
+        restoreTreeRecursive(frozenContainer: rootTilingNode, parent: workspace, index: INDEX_BIND_LAST)
         for window in (potentialOrphans - workspace.rootTilingContainer.allLeafWindowsRecursive) {
             try await window.relayoutWindow(on: workspace, .cancellable, forceTile: true)
         }
     }
 
-    for monitor in closedWindowsCache.monitors {
+    for monitor in world.monitors {
         _ = uuidToMonitor[monitor.uuid]?
             .singleOrNil()?
             .setActiveWorkspace(Workspace.get(byName: monitor.visibleWorkspace))
     }
-    return true
 }
 
 @discardableResult
