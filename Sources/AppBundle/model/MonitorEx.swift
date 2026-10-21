@@ -13,7 +13,7 @@ extension MonitorInfo {
 
     var monitorId_oneBased: Int? {
         let sorted = sortedMonitorInfos
-        let origin = self.rect.topLeftCorner
-        return sorted.firstIndex { $0.rect.topLeftCorner == origin }.map { $0 + 1 }
+        let uuid = self.uuid
+        return sorted.firstIndex { $0.uuid == uuid }.map { $0 + 1 }
     }
 }

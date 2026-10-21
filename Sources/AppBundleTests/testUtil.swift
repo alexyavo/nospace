@@ -25,6 +25,7 @@ func setUpWorkspacesForTests() {
     config.modes = [mainModeId: Mode(bindings: [:])]
     config.persistentWorkspaces = []
 
+    resetMonitorsForTests()
     for workspace in Workspace.all {
         for child in workspace.children {
             child.unbindFromParent()
@@ -40,6 +41,18 @@ func setUpWorkspacesForTests() {
     TestApp.shared.windows = []
 
     global_layoutForNextDetectedWindow = nil
+}
+
+func testMonitor(_ uuid: String, x: Double, width: Double = 1920, isMain: Bool = false) -> MonitorInfo {
+    let rect = Rect(topLeftX: x, topLeftY: 0, width: width, height: 1080)
+    return MonitorInfoImpl(
+        monitorAppKitNsScreenScreensId: 1,
+        uuid: MonitorUuid(uuid),
+        name: uuid,
+        rect: rect,
+        visibleRect: rect,
+        isMain: isMain,
+    )
 }
 
 extension ParsedCmd {

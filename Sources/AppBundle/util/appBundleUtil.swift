@@ -99,7 +99,11 @@ extension CGPoint {
 
     var vectorLength: CGFloat { sqrt(x * x + y * y) }
 
-    var monitorApproximation: MonitorInfo { monitorInfos.minByOrDie { distance(toOuterFrame: $0.rect) } }
+    var monitorApproximation: MonitorInfo { monitorApproximation(among: monitorInfos) ?? mainMonitorInfo }
+
+    func monitorApproximation(among monitors: [MonitorInfo]) -> MonitorInfo? {
+        monitors.minBy { distance(toOuterFrame: $0.rect) }
+    }
 
     var withYAxisFlipped: CGPoint {
         consuming get {

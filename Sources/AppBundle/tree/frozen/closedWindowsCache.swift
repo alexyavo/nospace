@@ -10,11 +10,11 @@ import Common
 @MainActor private var closedWindowsCache = FrozenWorld(workspaces: [], monitors: [], windowIds: [])
 
 struct FrozenMonitor: Sendable {
-    let topLeftCorner: CGPoint
+    let uuid: MonitorUuid
     let visibleWorkspace: String
 
     @MainActor init(_ monitor: MonitorInfo) {
-        topLeftCorner = monitor.rect.topLeftCorner
+        uuid = monitor.uuid
         visibleWorkspace = monitor.activeWorkspace.name
     }
 }
@@ -55,11 +55,11 @@ struct FrozenWorkspace: Sendable {
         return false
     }
     let monitors = monitorInfos
-    let topLeftCornerToMonitor = monitors.grouped { $0.rect.topLeftCorner }
+    let uuidToMonitor = monitors.grouped { $0.uuid }
 
     for frozenWorkspace in closedWindowsCache.workspaces {
         let workspace = Workspace.get(byName: frozenWorkspace.name)
-        _ = topLeftCornerToMonitor[frozenWorkspace.monitor.topLeftCorner]?
+        _ = uuidToMonitor[frozenWorkspace.monitor.uuid]?
             .singleOrNil()?
             .setActiveWorkspace(workspace)
         for frozenWindow in frozenWorkspace.floatingWindows {
@@ -78,7 +78,7 @@ struct FrozenWorkspace: Sendable {
     }
 
     for monitor in closedWindowsCache.monitors {
-        _ = topLeftCornerToMonitor[monitor.topLeftCorner]?
+        _ = uuidToMonitor[monitor.uuid]?
             .singleOrNil()?
             .setActiveWorkspace(Workspace.get(byName: monitor.visibleWorkspace))
     }
