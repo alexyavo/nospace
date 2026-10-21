@@ -121,9 +121,15 @@ extension MonitorInfo {
         }
         // What if monitor configuration changed? (frame.origin is changed)
         rearrangeWorkspacesOnMonitors()
-        // Normally, recursion should happen only once more because we must take the value from the cache
-        // (Unless, monitor configuration data race happens)
-        return self.activeWorkspace
+        if let existing = screenPointToVisibleWorkspace[rect.topLeftCorner] {
+            return existing
+        }
+        // `self` is a stale snapshot: the monitor configuration changed after `self` was captured, and its point no
+        // longer belongs to any connected monitor. Recursing here never terminates and overflows the stack
+        // https://github.com/nikitabobko/AeroSpace/issues/506
+        let point = rect.topLeftCorner
+        return screenPointToVisibleWorkspace.minBy { ($0.key - point).vectorLength }?.value
+            ?? getStubWorkspace(forPoint: point)
     }
 
     @MainActor
