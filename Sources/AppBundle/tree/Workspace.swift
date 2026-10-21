@@ -10,6 +10,26 @@ import Common
 /// Workspaces of disconnected monitors are displayed on the closest connected monitor
 @MainActor private var monitorToLastKnownRect: [MonitorUuid: Rect] = [:]
 
+@MainActor private var currentDisplaySetup: DisplaySetup? = nil
+/// Key: ``DisplaySetup/key``
+@MainActor var displaySetupMemories: [String: DisplaySetupMemory] = [:]
+
+/// The set of connected monitors. E.g. "the laptop alone" or "the laptop and two external monitors"
+struct DisplaySetup: Equatable, Sendable {
+    let monitors: [MonitorUuid]
+
+    init(_ monitors: [MonitorUuid]) { self.monitors = monitors.sorted() }
+
+    var key: String { monitors.map(\.raw).joined(separator: " + ") }
+}
+
+/// Workspace-to-monitor assignment as it was the last time the display setup was active.
+/// It's restored once the display setup becomes active again
+struct DisplaySetupMemory: Equatable, Sendable, Codable {
+    var visibleWorkspaces: [MonitorUuid: String] = [:]
+    var workspaceMonitors: [String: MonitorUuid] = [:]
+}
+
 // The returned workspace must be invisible and it must belong to the requested monitor
 @MainActor func getStubWorkspace(for monitor: MonitorInfo) -> Workspace {
     getStubWorkspace(forMonitor: monitor.uuid)
@@ -55,6 +75,8 @@ final class Workspace: TreeNode, NonLeafTreeNodeObject, Hashable, Comparable {
             return existing
         } else {
             let workspace = Workspace(name)
+            // Workspaces are garbage collected once they become empty. Bring them back to where they were
+            workspace.assignedMonitor = currentDisplaySetup.flatMap { displaySetupMemories[$0.key]?.workspaceMonitors[name] }
             workspaceNameToWorkspace[name] = workspace
             return workspace
         }
@@ -141,7 +163,9 @@ extension MonitorInfo {
 
     @MainActor
     func setActiveWorkspace(_ workspace: Workspace) -> Bool {
-        uuid.setActiveWorkspace(workspace)
+        let result = uuid.setActiveWorkspace(workspace)
+        if result { rememberDisplaySetup() }
+        return result
     }
 }
 
@@ -152,6 +176,8 @@ func resetMonitorsForTests() {
     monitorToVisibleWorkspace = [:]
     visibleWorkspaceToMonitor = [:]
     monitorToLastKnownRect = [:]
+    currentDisplaySetup = nil
+    displaySetupMemories = [:]
 }
 
 @MainActor
@@ -161,7 +187,7 @@ func gcMonitors() {
         monitorToLastKnownRect[monitor.uuid] = monitor.rect
     }
     let uuids = monitors.map(\.uuid)
-    if monitorToVisibleWorkspace.keys.toSet() != uuids.toSet() {
+    if monitorToVisibleWorkspace.keys.toSet() != uuids.toSet() || currentDisplaySetup != DisplaySetup(uuids) {
         rearrangeWorkspacesOnMonitors()
     }
 }
@@ -197,6 +223,15 @@ private func rearrangeWorkspacesOnMonitors() {
     }
     let newMonitors = monitors.map(\.uuid)
 
+    let newDisplaySetup = DisplaySetup(newMonitors)
+    let memory = newDisplaySetup != currentDisplaySetup ? displaySetupMemories[newDisplaySetup.key] : nil
+    currentDisplaySetup = newDisplaySetup
+    if let memory {
+        for (workspaceName, monitor) in memory.workspaceMonitors where newMonitors.contains(monitor) {
+            workspaceNameToWorkspace[workspaceName]?.assignedMonitor = monitor
+        }
+    }
+
     let oldMonitorToVisibleWorkspace = monitorToVisibleWorkspace
     monitorToVisibleWorkspace = [:]
     visibleWorkspaceToMonitor = [:]
@@ -205,16 +240,42 @@ private func rearrangeWorkspacesOnMonitors() {
         monitorToPrevVisibleWorkspace[oldMonitor] = workspace.name
     }
 
-    for newMonitor in newMonitors {
-        if let existingVisibleWorkspace = oldMonitorToVisibleWorkspace[newMonitor],
-           newMonitor.setActiveWorkspace(existingVisibleWorkspace)
-        {
-            continue
-        }
+    func trySetActiveWorkspace(_ workspace: Workspace?, on monitor: MonitorUuid) -> Bool {
+        guard let workspace, !workspace.isVisible else { return false }
+        return monitor.setActiveWorkspace(workspace)
+    }
+    // 1. The layout that the display setup had the last time it was active
+    var monitorsWithoutWorkspace = newMonitors.filter { monitor in
+        !trySetActiveWorkspace(memory?.visibleWorkspaces[monitor].map { Workspace.get(byName: $0) }, on: monitor)
+    }
+    // 2. Monitors that stay connected keep their workspaces
+    monitorsWithoutWorkspace = monitorsWithoutWorkspace.filter { monitor in
+        !trySetActiveWorkspace(oldMonitorToVisibleWorkspace[monitor], on: monitor)
+    }
+    for newMonitor in monitorsWithoutWorkspace {
         let stubWorkspace = getStubWorkspace(forMonitor: newMonitor)
         check(newMonitor.setActiveWorkspace(stubWorkspace),
               "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(newMonitor)")
     }
+    rememberDisplaySetup()
+}
+
+@MainActor
+private func rememberDisplaySetup() {
+    // Don't attribute the assignment to the wrong display setup while the display configuration is changing
+    guard let currentDisplaySetup, currentDisplaySetup == DisplaySetup(monitorInfos.map(\.uuid)) else { return }
+    let connectedMonitors = currentDisplaySetup.monitors.toSet()
+    var memory = displaySetupMemories[currentDisplaySetup.key] ?? DisplaySetupMemory()
+    memory.visibleWorkspaces = monitorToVisibleWorkspace
+        .filter { connectedMonitors.contains($0.key) }
+        .mapValues(\.name)
+    // Workspaces assigned to disconnected monitors are displayed on approximated monitors. Don't remember them
+    for workspace in workspaceNameToWorkspace.values {
+        if let monitor = visibleWorkspaceToMonitor[workspace] ?? workspace.assignedMonitor, connectedMonitors.contains(monitor) {
+            memory.workspaceMonitors[workspace.name] = monitor
+        }
+    }
+    displaySetupMemories[currentDisplaySetup.key] = memory
 }
 
 @MainActor

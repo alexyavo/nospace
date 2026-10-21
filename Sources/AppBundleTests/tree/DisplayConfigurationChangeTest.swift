@@ -48,6 +48,45 @@ final class DisplayConfigurationChangeTest: XCTestCase {
         assertEquals(external.activeWorkspace.name, "2")
     }
 
+    func testWorkspaceToMonitorAssignmentIsRememberedPerDisplaySetup() {
+        let laptop = testMonitor("laptop", x: 0, isMain: true)
+        let external = testMonitor("external", x: 1920)
+
+        // Docked: 1 and 3 are on the laptop, 2 and 4 are on the external monitor
+        connect([laptop, external])
+        for (workspace, monitor) in [("3", laptop), ("4", external), ("1", laptop), ("2", external)] {
+            assertTrue(monitor.setActiveWorkspace(Workspace.get(byName: workspace)))
+        }
+
+        // Undocked: 4 is moved to the laptop
+        connect([laptop])
+        assertTrue(laptop.setActiveWorkspace(Workspace.get(byName: "4")))
+        assertEquals(Workspace.get(byName: "4").workspaceMonitor.uuid, laptop.uuid)
+
+        // Docked again: the docked layout is restored
+        connect([laptop, external])
+        assertEquals(laptop.activeWorkspace.name, "1")
+        assertEquals(external.activeWorkspace.name, "2")
+        assertEquals(Workspace.get(byName: "3").workspaceMonitor.uuid, laptop.uuid)
+        assertEquals(Workspace.get(byName: "4").workspaceMonitor.uuid, external.uuid)
+
+        // Undocked again: the undocked layout is restored
+        connect([laptop])
+        assertEquals(laptop.activeWorkspace.name, "4")
+    }
+
+    func testGarbageCollectedWorkspaceReturnsToRememberedMonitor() {
+        let laptop = testMonitor("laptop", x: 0, isMain: true)
+        let external = testMonitor("external", x: 1920)
+        connect([laptop, external])
+        assertTrue(external.setActiveWorkspace(Workspace.get(byName: "5")))
+        assertTrue(external.setActiveWorkspace(Workspace.get(byName: "6")))
+
+        Workspace.garbageCollectUnusedWorkspaces()
+        assertNil(Workspace.all.first { $0.name == "5" })
+        assertEquals(Workspace.get(byName: "5").workspaceMonitor.uuid, external.uuid)
+    }
+
     func testDifferentMonitorAtTheSamePosition() {
         let laptop = testMonitor("laptop", x: 0, isMain: true)
         let externalA = testMonitor("external-a", x: 1920)

@@ -6,10 +6,13 @@ import os
 /// connected, disconnected or rearranged, and it survives reboots
 ///
 /// It's the display UUID that macOS itself uses to remember display arrangements (CGDisplayCreateUUIDFromDisplayID)
-struct MonitorUuid: Hashable, Sendable, Codable, Comparable, CustomStringConvertible {
+struct MonitorUuid: Hashable, Sendable, Codable, CodingKeyRepresentable, Comparable, CustomStringConvertible {
     let raw: String
 
     init(_ raw: String) { self.raw = raw }
+
+    var codingKey: any CodingKey { DictionaryKey(stringValue: raw) }
+    init?<T: CodingKey>(codingKey: T) { raw = codingKey.stringValue }
 
     init(from decoder: any Decoder) throws { raw = try decoder.singleValueContainer().decode(String.self) }
     func encode(to encoder: any Encoder) throws {
@@ -19,6 +22,13 @@ struct MonitorUuid: Hashable, Sendable, Codable, Comparable, CustomStringConvert
 
     static func < (lhs: MonitorUuid, rhs: MonitorUuid) -> Bool { lhs.raw < rhs.raw }
     var description: String { raw }
+
+    private struct DictionaryKey: CodingKey {
+        let stringValue: String
+        init(stringValue: String) { self.stringValue = stringValue }
+        var intValue: Int? { nil }
+        init?(intValue: Int) { nil }
+    }
 }
 
 struct MonitorInfoImpl {
