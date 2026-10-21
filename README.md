@@ -2,49 +2,73 @@
 
 <img src="./resources/Assets.xcassets/AppIcon.appiconset/icon.png" width="40%" align="right">
 
-nospace is a personal fork of [AeroSpace](https://github.com/nikitabobko/AeroSpace), an i3-like tiling window manager
-for macOS. It has a different name, app, CLI and config file, so it can be installed next to AeroSpace.
+nospace is an i3-like tiling window manager for macOS. It's a fork of
+[AeroSpace](https://github.com/nikitabobko/AeroSpace), with its own app, CLI, config file and socket, so the two can be
+installed side by side.
 
-Commands and the config format are the same as in AeroSpace, so the AeroSpace docs apply:
-- [Guide](https://nikitabobko.github.io/AeroSpace/guide)
-- [Commands](https://nikitabobko.github.io/AeroSpace/commands) (run them with `nospace` instead of `aerospace`)
-- [Goodies](https://nikitabobko.github.io/AeroSpace/goodies)
+- [Capabilities](#capabilities)
+- [Installation](#installation)
+- [Commands](#commands)
+- [Configuration](#configuration)
+- [Files](#files)
+- [Development](#development)
 
-## Differences from AeroSpace
+## Capabilities
 
-**Multiple monitors and restarts**
-- Monitors are identified by their display UUID instead of by their position. Workspaces stay on their monitor when
-  displays are connected, disconnected or rearranged
-- The workspace-to-monitor assignment is remembered for every display setup (e.g. "the laptop alone", "the laptop and
-  two external monitors") and restored once the setup is active again
+**Tiling**
+- Windows are tiled in a tree of containers. Every container has a layout (`tiles` or `accordion`) and an orientation
+  (horizontal or vertical): `h_tiles`, `v_tiles`, `h_accordion`, `v_accordion`
+- Accordion stacks windows on top of each other, with paddings that show the windows behind
+- The tree is normalized: containers with a single child are flattened, and nested containers get the opposite
+  orientation of their parent. Both can be turned off
+- Floating windows. `focus` treats them as part of the tree: a floating window belongs to the smallest container that
+  contains its center
+- Dialogs are detected (by the accessibility API and by heuristics) and float by default
+- macOS fullscreen, minimized windows and windows of hidden apps are kept out of the tiling layout
+
+**Workspaces**
+- Virtual workspaces of its own instead of macOS Spaces: windows of invisible workspaces are moved out of sight into a
+  screen corner. Switching is instant, without animations, and doesn't require disabling SIP
+- Workspaces have arbitrary names. They are created on demand and removed once empty, unless they are persistent
+
+**Multiple monitors**
+- One shared pool of workspaces. Every monitor shows one workspace, and every workspace belongs to a monitor
+- Workspaces can be force-assigned to monitors by monitor patterns
+- Monitors are identified by their display UUID, not by their position. Workspaces stay on their monitor when displays
+  are connected, disconnected or rearranged, and come back once a disconnected monitor is reconnected
+- The workspace-to-monitor assignment is remembered for every display setup (e.g. "the laptop alone", "the laptop and two
+  external monitors") and restored once the setup is active again
 - A display setup that has never been active before (e.g. a new desk) gets the assignment of the most similar remembered
   one. Monitors are paired by orientation and resolution rather than by position: the vertical monitor of the new desk
   gets the workspaces of the vertical monitor of the old desk, wherever it's placed
 - When a workspace is displayed on a monitor of the other orientation (wide vs. vertical), its layout is transposed:
-  windows side by side get stacked top to bottom in the same order, and vice versa. The exact aspect ratio doesn't
-  matter, so moving between 16:10 and 16:9 monitors changes nothing. A layout that already fits the new monitor is left
-  alone. `adapt-layout-to-monitor-orientation = false` turns it off
-- The window layout is saved to disk and restored after a restart or a crash
-- Broken internal state is repaired and logged (`~/Library/Logs/nospace/recovered-bugs.log`) instead of crashing
+  windows side by side get stacked top to bottom in the same order, and vice versa. Only wide vs. vertical matters, so
+  16:10 -> 16:9 changes nothing. A layout that already fits the new monitor is left alone
 
-**Menu bar menu**
-- Lists every window, grouped by workspace. Click a window to focus it. An arrow marks the focused workspace
-- `show-empty-workspaces-in-menu = true` lists workspaces without windows too
-- No version line, sponsorship button or experimental menu bar styles
+**Restarts and crashes**
+- The window layout is saved to disk and restored after a restart or a crash (within the same boot session)
+- Broken internal state is repaired and logged instead of crashing
 
-**Config**
-- `auto-reload-config` is `true` by default
+**Keyboard and CLI**
+- Key bindings, binding modes (as in i3), keyboard layout presets and custom key names
+- Everything is a [command](#commands). Commands run from key bindings, callbacks or the `nospace` CLI
+- Shell-like syntax to combine commands: `;`, `||`, `&&`, `|` and parentheses. `&&` binds tighter than `||`, `|` acts
+  like `set -o pipefail`
+- Query commands (`list-windows`, `list-workspaces`, `list-monitors`, `list-apps`) with custom output formats, JSON
+  output and counting
+- Callbacks for new windows, focus changes, workspace changes, mode changes and startup
+- Subscriptions to events over the socket, for status bars and scripts
 
-**Side by side with AeroSpace**
+**Menu bar**
+- The menu bar icon shows the visible workspaces of all monitors and the binding mode (unless it's `main`), or whether
+  nospace is paused or lacks the Accessibility permission
+- The menu lists every window, grouped by workspace: an arrow marks the focused workspace, and clicking a window focuses
+  it. It also has Enable/Disable, the config warnings and Quit
 
-|           | AeroSpace                     | nospace                                                      |
-|-----------|-------------------------------|--------------------------------------------------------------|
-| App       | `/Applications/AeroSpace.app` | `/Applications/nospace.app`                                  |
-| Bundle id | `bobko.aerospace`             | `alexyavo.nospace`                                           |
-| CLI       | `aerospace`                   | `nospace`                                                    |
-| Config    | `~/.aerospace.toml`           | `~/.nospace.toml` or `$XDG_CONFIG_HOME/nospace/nospace.toml` |
-
-The Accessibility permission and the login item are separate too.
+**Other**
+- Plain text configuration (TOML), reloaded automatically when the file is saved
+- Focus follows mouse (optional)
+- Volume control, start at login, and turning off macOS "Hide application" (cmd-h)
 
 ## Installation
 
@@ -65,39 +89,238 @@ avoid that, create a self-signed code signing certificate (see
 NOSPACE_CODESIGN_IDENTITY=nospace-cert ./install-nospace.sh
 ```
 
-In multi-monitor setup please make sure that monitors
-[are properly arranged](https://nikitabobko.github.io/AeroSpace/guide#proper-monitor-arrangement).
+In a multi-monitor setup, arrange the monitors (System Settings -> Displays -> Arrange) so that every monitor has free
+space at its bottom left or bottom right corner. Windows of invisible workspaces are hidden there, and otherwise parts
+of them show up on the neighboring monitor.
 
-## Key features (inherited from AeroSpace)
+Requirements: nospace runs on macOS 13+. Building it requires macOS 15+ and Xcode 26.6+ (Swift 6.4).
 
-- Tiling window manager based on a [tree paradigm](https://nikitabobko.github.io/AeroSpace/guide#tree)
-- [i3](https://i3wm.org/) inspired
-- Fast workspaces switching without animations and without the necessity to disable SIP
-- [Own emulation of virtual workspaces](https://nikitabobko.github.io/AeroSpace/guide#emulation-of-virtual-workspaces)
-  instead of native macOS Spaces
-- Plain text configuration (dotfiles friendly). See:
-  [default-config.toml](./docs/config-examples/default-config.toml)
-- CLI first
-- Doesn't require disabling SIP (System Integrity Protection)
-- [Proper multi-monitor support](https://nikitabobko.github.io/AeroSpace/guide#multiple-monitors) (i3-like paradigm)
+## Commands
 
-## macOS compatibility
+Run `nospace <command> --help` for the arguments of a command. `nospace --help` lists all of them.
 
-* nospace runs on: macOS 13+
-* Building from sources is supported on: macOS 15+ (Requires: Swift 6.4, Xcode 26.6+)
+**Focus and navigation**
+
+| Command | |
+|---|---|
+| `focus` | Focus a window by direction (`left`, `down`, `up`, `right`), by DFS order or index, or by window id |
+| `focus-back-and-forth` | Switch between the current and the previously focused window |
+| `focus-monitor` | Focus a monitor by direction, by order or by pattern |
+| `workspace` | Focus a workspace by name, or the next/previous one |
+| `workspace-back-and-forth` | Switch between the current and the previously focused workspace |
+| `move-mouse` | Move the mouse to the focused window or monitor |
+
+**Moving windows and workspaces**
+
+| Command | |
+|---|---|
+| `move` | Move the focused window in a direction |
+| `swap` | Swap the focused window with another window |
+| `join-with` | Put the focused window and its neighbor in a direction under a common container |
+| `move-node-to-workspace` | Move the focused window to a workspace |
+| `move-node-to-monitor` | Move the focused window to a monitor by direction, by order or by pattern |
+| `move-workspace-to-monitor` | Move the focused workspace to a monitor by direction, by order or by pattern |
+| `summon-workspace` | Move a workspace to the focused monitor |
+
+**Layout and size**
+
+| Command | |
+|---|---|
+| `layout` | Change the layout of the focused window's container: `tiles`, `accordion`, `horizontal`, `vertical`, `h_tiles`, `v_tiles`, `h_accordion`, `v_accordion`, `floating`, `tiling` |
+| `split` | Split the focused window horizontally or vertically |
+| `flatten-workspace-tree` | Flatten the tree of the focused workspace |
+| `balance-sizes` | Give all windows of the focused workspace equal sizes |
+| `resize` | Resize the focused window |
+| `fullscreen` | Toggle fullscreen for the focused window (within nospace) |
+| `macos-native-fullscreen` | Toggle macOS fullscreen for the focused window |
+| `macos-native-minimize` | Minimize the focused window |
+
+**Windows and apps**
+
+| Command | |
+|---|---|
+| `close` | Close the focused window |
+| `close-all-windows-but-current` | Close all windows of the focused workspace but the focused one |
+| `exec-and-forget` | Run a shell command (in key bindings and callbacks only) |
+
+**Querying**
+
+| Command | |
+|---|---|
+| `list-windows` | Print the windows that satisfy the conditions |
+| `list-workspaces` | Print the workspaces that satisfy the conditions |
+| `list-monitors` | Print the monitors that satisfy the conditions |
+| `list-apps` | Print the running apps that have a Dock icon |
+| `list-modes` | Print the binding modes of the config |
+| `list-exec-env-vars` | Print the environment variables that `exec-*` commands and callbacks run with |
+| `config` | Query config options |
+| `debug-windows` | Record accessibility debug information for bug reports |
+
+**Scripting**
+
+| Command | |
+|---|---|
+| `eval` | Run a string of commands combined with `;`, `\|\|`, `&&`, `\|` |
+| `test`, `test-not` | Evaluate a condition (e.g. `test %{app-bundle-id} = com.apple.Safari`) |
+| `true`, `false` | Succeed, fail |
+| `echo` | Print the arguments and interpolation variables |
+| `subscribe` | Receive events over the socket |
+| `run-callback` | Run config callbacks on demand |
+| `trigger-binding` | Trigger a key binding as if it was pressed |
+
+**Control**
+
+| Command | |
+|---|---|
+| `enable` | Turn window management on or off (`on`, `off`, `toggle`) |
+| `mode` | Activate a binding mode |
+| `reload-config` | Reload the config |
+| `volume` | Change or mute the volume |
+
+`--format` of the `list-*` commands, `test` and `echo` interpolate variables such as `%{window-id}`,
+`%{window-title}`, `%{window-layout}`, `%{app-name}`, `%{app-bundle-id}`, `%{app-pid}`, `%{workspace}`,
+`%{workspace-is-focused}`, `%{workspace-is-visible}`, `%{monitor-name}` and `%{monitor-is-main}`.
+
+Most commands that act on a window or a workspace accept `--window-id <id>` and `--workspace <name>`. Without them, they
+act on the window or workspace of the callback that runs them (`AEROSPACE_WINDOW_ID`, `AEROSPACE_WORKSPACE`), or on the
+focused one.
+
+## Configuration
+
+The config is read from `~/.nospace.toml` or `$XDG_CONFIG_HOME/nospace/nospace.toml` (`~/.config/nospace/nospace.toml`
+if `XDG_CONFIG_HOME` isn't set). Having both is an error. Without a config file, the
+[default config](./docs/config-examples/default-config.toml) is used: copy it to start your own.
+
+The defaults below apply when a key is omitted. Where the default config sets a different value, it's mentioned.
+
+**General**
+
+| Option | Default | |
+|---|---|---|
+| `config-version` | `1` | `2` (the default config) unlocks `persistent-workspaces` and makes its default empty. With `1`, persistent workspaces are inferred from the key bindings |
+| `start-at-login` | `false` | Start nospace at login |
+| `auto-reload-config` | `true` | Reload the config when the file is saved. Changing it takes effect after a manual `nospace reload-config` |
+| `persistent-workspaces` | `[]` | Workspaces that are never removed, even when empty. The default config lists `1`-`9` and most letters |
+| `automatically-unhide-macos-hidden-apps` | `false` | Unhide apps hidden with cmd-h, effectively turning macOS "Hide application" off |
+| `show-empty-workspaces-in-menu` | `false` | List workspaces without windows in the menu bar menu. The focused workspace is always listed |
+| `focus-follows-mouse.enabled` | `false` | Focus the window under the mouse |
+
+**Layout**
+
+| Option | Default | |
+|---|---|---|
+| `default-root-container-layout` | `'tiles'` | The layout of new workspaces: `tiles` or `accordion` |
+| `default-root-container-orientation` | `'auto'` | The orientation of new workspaces: `horizontal`, `vertical` or `auto` (horizontal on wide monitors, vertical on tall ones) |
+| `adapt-layout-to-monitor-orientation` | `true` | Transpose the layout of a workspace displayed on a monitor of the other orientation. A layout that already fits the new monitor is left alone |
+| `enable-normalization-flatten-containers` | `true` | Flatten containers with a single child (the root container may keep a single window) |
+| `enable-normalization-opposite-orientation-for-nested-containers` | `true` | Give nested containers the opposite orientation of their parent |
+| `accordion-padding` | `30` | The padding of accordions, in points. `0` turns it off |
+| `gaps.inner.horizontal`, `gaps.inner.vertical` | `0` | Gaps between windows |
+| `gaps.outer.left`, `gaps.outer.bottom`, `gaps.outer.top`, `gaps.outer.right` | `0` | Gaps between windows and monitor edges |
+
+A gap is a number, or a list of per-monitor values with a fallback at the end:
+`gaps.outer.top = [{ monitor.main = 16 }, { monitor."dell" = 32 }, 24]` (monitor patterns are described below).
+
+**Key bindings**
+
+| Option | Default | |
+|---|---|---|
+| `mode.<name>.binding` | `{}` | The key bindings of a binding mode. `main` is the mode nospace starts in. The default config binds alt-based keys in `main` and declares a `service` mode |
+| `key-mapping.preset` | `'qwerty'` | The keyboard layout of the bindings: `qwerty`, `dvorak` or `colemak` |
+| `key-mapping.key-notation-to-key-code` | `{}` | Custom key names, e.g. `{ unicorn = 'u' }` makes `alt-unicorn` a valid binding |
+
+```toml
+[mode.main.binding]
+    alt-1 = 'workspace 1'
+    alt-shift-1 = 'move-node-to-workspace 1; workspace 1'
+    alt-r = 'mode resize'
+
+[mode.resize.binding]
+    minus = 'resize smart -50'
+    equal = 'resize smart +50'
+    esc = 'mode main'
+```
+
+- Keys: `a`-`z`, `0`-`9`, `keypad0`-`keypad9`, `f1`-`f20`, `minus`, `equal`, `period`, `comma`, `slash`, `backslash`,
+  `quote`, `semicolon`, `backtick`, `leftSquareBracket`, `rightSquareBracket`, `space`, `enter`, `esc`, `backspace`,
+  `tab`, `pageUp`, `pageDown`, `home`, `end`, `forwardDelete`, `sectionSign`, `keypadClear`, `keypadDecimalMark`,
+  `keypadDivide`, `keypadEnter`, `keypadEqual`, `keypadMinus`, `keypadMultiply`, `keypadPlus`, `left`, `down`, `up`,
+  `right`
+- Modifiers: `cmd`, `alt`, `ctrl`, `shift`
+- A binding runs a command string (with the shell-like syntax) or a list of commands
+
+**Callbacks**
+
+| Option | Default | |
+|---|---|---|
+| `after-startup-command` | `[]` | Commands to run once nospace has started |
+| `on-window-detected` | `[]` | Rules for new windows (see below) |
+| `on-focus-changed` | `[]` | Commands to run when the focused window or workspace changes |
+| `on-focused-monitor-changed` | `[]` | Commands to run when the focused monitor changes. The default config moves the mouse to the focused monitor: `['move-mouse monitor-lazy-center']` |
+| `on-mode-changed` | `[]` | Commands to run when the binding mode changes |
+| `exec-on-workspace-change` | `[]` | A process to run when the focused workspace changes, e.g. `['/bin/bash', '-c', 'sketchybar --trigger workspace_change']`. It gets `AEROSPACE_FOCUSED_WORKSPACE` and `AEROSPACE_PREV_WORKSPACE` |
+
+`on-window-detected` is a list of rules, checked in order. The first rule whose `if` succeeds runs its `run` commands,
+and the rest are skipped unless it sets `check-further-callbacks = true`. A rule without `if` always matches.
+
+```toml
+on-window-detected = [
+    { if = 'test %{app-bundle-id} = com.apple.systempreferences', run = ['layout floating', 'move-node-to-workspace S'] },
+    { if = 'test %{app-bundle-id} = org.mozilla.firefox', run = 'move-node-to-workspace W' },
+]
+```
+
+The older `if.app-id = '...'`, `if.app-name-regex-substring`, `if.window-title-regex-substring`, `if.workspace` and
+`if.during-aerospace-startup` keys are still supported. Callbacks run with `AEROSPACE_WINDOW_ID` (or
+`AEROSPACE_WORKSPACE` when an empty workspace is focused) set to their target, and commands in them act on that target.
+
+**Monitors**
+
+| Option | Default | |
+|---|---|---|
+| `workspace-to-monitor-force-assignment` | `{}` | Pin workspaces to monitors. A pinned workspace always appears on its monitor and can't be moved |
+
+```toml
+[workspace-to-monitor-force-assignment]
+    1 = 1                            # The 1st monitor from the left
+    2 = 'main'                       # The main monitor (System Settings -> Displays -> Use as)
+    3 = 'secondary'                  # The other monitor, when there are two
+    4 = 'built-in'                   # Case insensitive regex substring of the monitor name
+    5 = ['secondary', 'dell']        # The first matching pattern wins
+```
+
+**exec**
+
+| Option | Default | |
+|---|---|---|
+| `exec.inherit-env-vars` | `true` | Run `exec-*` commands and callbacks with the environment of nospace.app |
+| `exec.env-vars` | `{ PATH = '/opt/homebrew/bin:/opt/homebrew/sbin:${PATH}' }` | Environment variables to set or override. `${VAR}` is substituted. The default adds Homebrew to `PATH`, since macOS apps don't have it |
+
+**Deprecated**
+
+`after-login-command` (use `start-at-login` and `after-startup-command`), `indent-for-nested-containers-with-the-same-orientation`
+and `non-empty-workspaces-root-containers-layout-on-startup` have no effect. Values other than their no-op ones (`[]`,
+`'smart'`) are rejected with an error, so drop them from your config.
+
+## Files
+
+| Path | |
+|---|---|
+| `~/.nospace.toml`, `~/.config/nospace/nospace.toml` | Config |
+| `~/Library/Application Support/nospace/state.json` | The saved window layout, workspace-to-monitor assignments and monitor profiles |
+| `~/Library/Logs/nospace/recovered-bugs.log` | Repaired internal errors |
+| `/tmp/alexyavo.nospace-$USER.sock` | The socket that the CLI talks to |
+
+nospace.app accepts `--config-path <path>` to use another config file, and `--read-only` to run without managing
+windows (for `debug-windows` and other queries).
 
 ## Development
 
-Upstream changes are merged from [nikitabobko/AeroSpace](https://github.com/nikitabobko/AeroSpace) (the `upstream`
-remote). Code identifiers (`aeroSpaceAppId`, the `AeroSpace` scheme and target...) keep their AeroSpace names to keep
-the merges simple.
-
 How to set up the project, build it and run the tests: [dev-docs/development.md](./dev-docs/development.md)
 
-## Credits and license
+Upstream changes are merged from the `upstream` remote. Code identifiers keep their upstream names to keep the merges
+simple.
 
-AeroSpace is made by [Nikita Bobko](https://github.com/nikitabobko) and
-[contributors](https://github.com/nikitabobko/AeroSpace/graphs/contributors). If you find it useful,
-[consider sponsoring AeroSpace](https://github.com/sponsors/nikitabobko#sponsors).
+## License
 
-MIT license, same as AeroSpace. See [LICENSE.txt](./LICENSE.txt).
+MIT. See [LICENSE.txt](./LICENSE.txt).
