@@ -1,0 +1,51 @@
+= aerospace-move-windows-to-workspace(1)
+include::util/man-attributes.adoc[]
+:manname: aerospace-move-windows-to-workspace
+// tag::purpose[]
+:manpurpose: Move all windows of the focused workspace to the specified workspace
+// end::purpose[]
+
+// =========================================================== Synopsis
+== Synopsis
+[verse]
+// tag::synopsis[]
+aerospace move-windows-to-workspace [-h|--help] [--focus-follows-window] [--fail-if-noop]
+                                    [--workspace <workspace>] [--] <workspace-name>
+
+// end::synopsis[]
+
+// =========================================================== Description
+== Description
+
+// tag::body[]
+{manpurpose}
+
+The tiling layout is kept.
+On an empty workspace, it's moved as it is.
+Otherwise, the windows are added after the windows of the workspace:
+one by one if both workspaces have the same layout and orientation, or else together, as one container.
+Floating windows stay floating.
+
+Moving the windows to the workspace they belong to changes nothing.
+
+// =========================================================== Options
+include::./util/conditional-options-header.adoc[]
+
+-h, --help:: Print help
+--fail-if-noop:: Exit with non-zero code if the workspace is the target workspace, or if it has no windows
+
+--focus-follows-window::
+Make sure that the focused window of the workspace receives focus after moving, on the target workspace.
+
+--workspace <workspace>::
+include::./util/workspace-flag-desc.adoc[]
+
+// =========================================================== Arguments
+include::./util/conditional-arguments-header.adoc[]
+
+<workspace-name>:: Specifies workspace name where to move the windows to
+
+// end::body[]
+
+// =========================================================== Footer
+include::util/man-footer.adoc[]

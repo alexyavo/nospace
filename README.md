@@ -32,6 +32,7 @@ installed side by side.
 - Workspaces have arbitrary names. They are created on demand and removed once empty, unless they are persistent
 - Apps can be assigned to workspaces: their new windows are moved there, and you stay on the focused workspace. A rule
   can switch to the window's workspace instead
+- All windows of a workspace can be moved to another workspace at once, keeping their layout
 
 **Multiple monitors**
 - One shared pool of workspaces. Every monitor shows one workspace, and every workspace belongs to a monitor
@@ -120,6 +121,7 @@ Run `nospace <command> --help` for the arguments of a command. `nospace --help` 
 | `swap` | Swap the focused window with another window |
 | `join-with` | Put the focused window and its neighbor in a direction under a common container |
 | `move-node-to-workspace` | Move the focused window to a workspace |
+| `move-windows-to-workspace` | Move all windows of the focused workspace to another workspace, keeping their layout |
 | `move-node-to-monitor` | Move the focused window to a monitor by direction, by order or by pattern |
 | `move-workspace-to-monitor` | Move the focused workspace to a monitor by direction, by order or by pattern |
 | `summon-workspace` | Move a workspace to the focused monitor |
