@@ -41,4 +41,52 @@ final class OnWindowDetectedTest: XCTestCase {
         assertEquals((Workspace.get(byName: "b").rootTilingContainer.children.singleOrNil() as? Window)?.windowId, 2)
         assertEquals((workspaceA.rootTilingContainer.children.singleOrNil() as? Window)?.windowId, 1)
     }
+
+    func testWindowPlacedOnAnotherWorkspaceDoesNotTakeTheFocus() async {
+        let workspaceA = Workspace.get(byName: "a")
+        let focused = TestWindow.new(id: 1, parent: workspaceA.rootTilingContainer)
+        assertEquals(focused.focusWindow(), true)
+        followNativeFocus(focused)
+        config.onWindowDetected = [
+            WindowDetectedCallback(matcher: .command(.empty), rawRun: parseCommand("move-node-to-workspace b").cmdOrDie),
+        ]
+
+        let detected = TestWindow.new(id: 2, parent: workspaceA.rootTilingContainer)
+        await runOnWindowDetected(ifConventional: detected)
+        followNativeFocus(detected) // macOS focuses the window of a just launched app
+
+        assertEquals(detected.nodeWorkspace?.name, "b")
+        assertEquals(focus.workspace.name, "a")
+        assertEquals(focus.windowOrNil?.windowId, 1)
+        assertEquals(TestApp.shared.focusedWindow?.windowId, 1) // The native focus is given back
+    }
+
+    func testWindowPlacedWithFocusFollowsWindowTakesTheFocus() async {
+        let workspaceA = Workspace.get(byName: "a")
+        let focused = TestWindow.new(id: 1, parent: workspaceA.rootTilingContainer)
+        assertEquals(focused.focusWindow(), true)
+        followNativeFocus(focused)
+        config.onWindowDetected = [
+            WindowDetectedCallback(matcher: .command(.empty), rawRun: parseCommand("move-node-to-workspace --focus-follows-window b").cmdOrDie),
+        ]
+
+        let detected = TestWindow.new(id: 2, parent: workspaceA.rootTilingContainer)
+        await runOnWindowDetected(ifConventional: detected)
+        followNativeFocus(detected)
+
+        assertEquals(focus.workspace.name, "b")
+        assertEquals(focus.windowOrNil?.windowId, 2)
+    }
+
+    func testNativeFocusOfWindowOnAnotherWorkspaceIsFollowed() {
+        let focused = TestWindow.new(id: 1, parent: Workspace.get(byName: "a").rootTilingContainer)
+        let other = TestWindow.new(id: 2, parent: Workspace.get(byName: "b").rootTilingContainer)
+        assertEquals(focused.focusWindow(), true)
+        followNativeFocus(focused)
+
+        followNativeFocus(other) // E.g. cmd-tab to the app of the window
+
+        assertEquals(focus.workspace.name, "b")
+        assertEquals(focus.windowOrNil?.windowId, 2)
+    }
 }

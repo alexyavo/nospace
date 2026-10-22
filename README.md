@@ -30,6 +30,8 @@ installed side by side.
 - Virtual workspaces of its own instead of macOS Spaces: windows of invisible workspaces are moved out of sight into a
   screen corner. Switching is instant, without animations, and doesn't require disabling SIP
 - Workspaces have arbitrary names. They are created on demand and removed once empty, unless they are persistent
+- Apps can be assigned to workspaces: their new windows are moved there, and you stay on the focused workspace. A rule
+  can switch to the window's workspace instead
 
 **Multiple monitors**
 - One shared pool of workspaces. Every monitor shows one workspace, and every workspace belongs to a monitor
@@ -265,10 +267,15 @@ and the rest are skipped unless it sets `check-further-callbacks = true`. A rule
 
 ```toml
 on-window-detected = [
+    { if = 'test %{app-bundle-id} = com.spotify.client', run = 'move-node-to-workspace 1' },
+    { if = 'test %{app-bundle-id} = com.jetbrains.pycharm', run = 'move-node-to-workspace --focus-follows-window E' },
     { if = 'test %{app-bundle-id} = com.apple.systempreferences', run = ['layout floating', 'move-node-to-workspace S'] },
-    { if = 'test %{app-bundle-id} = org.mozilla.firefox', run = 'move-node-to-workspace W' },
 ]
 ```
+
+macOS focuses the window of a just launched app, but a window that a rule moves to another workspace doesn't take the
+focus: you stay on the focused workspace (Spotify above). With `--focus-follows-window`, the focus follows the window to
+its workspace (PyCharm above). `nospace list-apps` shows the bundle ids of the running apps.
 
 The older `if.app-id = '...'`, `if.app-name-regex-substring`, `if.window-title-regex-substring`, `if.workspace` and
 `if.during-aerospace-startup` keys are still supported. Callbacks run with `AEROSPACE_WINDOW_ID` (or

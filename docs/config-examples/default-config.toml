@@ -51,6 +51,15 @@ automatically-unhide-macos-hidden-apps = false
 # List workspaces without windows in the menu bar menu. The focused workspace is always listed
 show-empty-workspaces-in-menu = false
 
+# Rules for new windows, e.g. assign apps to workspaces. A window moved to another workspace doesn't take the focus,
+# unless the rule has '--focus-follows-window'. See the README (Configuration > Callbacks)
+# Bundle ids of the running apps: 'nospace list-apps'
+# Fallback value (if you omit the key): on-window-detected = []
+# on-window-detected = [
+#     { if = 'test %{app-bundle-id} = com.spotify.client', run = 'move-node-to-workspace 1' },
+#     { if = 'test %{app-bundle-id} = com.jetbrains.pycharm', run = 'move-node-to-workspace --focus-follows-window E' },
+# ]
+
 # List of workspaces that should stay alive even when they contain no windows,
 # even when they are invisible.
 # This config option is only available since 'config-version = 2'

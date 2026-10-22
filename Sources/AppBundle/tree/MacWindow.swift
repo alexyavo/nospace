@@ -258,6 +258,7 @@ func runOnWindowDetected(ifConventional window: Window) async {
                     .run(.defaultEnv.withWindowId(window.windowId), .emptyStdin)
             }
             _ = await onWindowDetected(.defaultEnv, CmdIoImpl.emptyStdinIgnoringOut, window)
+            rememberIfPlacedAwayFromFocus(window)
         case .macosPopupWindowsContainer, .unbound:
             break
     }
