@@ -49,6 +49,7 @@ struct MonitorProfile: Equatable, Sendable, Codable {
 
     var rect: Rect { Rect(topLeftX: topLeftX, topLeftY: topLeftY, width: width, height: height) }
     var isPortrait: Bool { width < height }
+    var orientation: Orientation { isPortrait ? .v : .h }
 }
 
 struct MonitorInfoImpl {

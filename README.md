@@ -39,6 +39,8 @@ installed side by side.
 - Workspaces can be force-assigned to monitors by monitor patterns
 - Monitors are identified by their display UUID, not by their position. Workspaces stay on their monitor when displays
   are connected, disconnected or rearranged, and come back once a disconnected monitor is reconnected
+- Workspaces of a disconnected monitor that the display setup doesn't place elsewhere go to the biggest monitor of the
+  same orientation (wide or vertical). If there is no such monitor, they go to the biggest monitor
 - The workspace-to-monitor assignment is remembered for every display setup (e.g. "the laptop alone", "the laptop and two
   external monitors") and restored once the setup is active again
 - A display setup that has never been active before (e.g. a new desk) gets the assignment of the most similar remembered

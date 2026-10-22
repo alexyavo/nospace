@@ -6,8 +6,8 @@ import Common
 @MainActor private var monitorToPrevVisibleWorkspace: [MonitorUuid: String] = [:]
 @MainActor private var monitorToVisibleWorkspace: [MonitorUuid: Workspace] = [:]
 @MainActor private var visibleWorkspaceToMonitor: [Workspace: MonitorUuid] = [:]
-/// Every monitor that has been connected at least once. Workspaces of disconnected monitors are displayed on the
-/// monitor closest to the last known position. New display setups are matched against remembered ones by it
+/// Every monitor that has been connected at least once. Workspaces of disconnected monitors are displayed on a monitor of
+/// the same orientation (see ``Workspace/workspaceMonitor``). New display setups are matched against remembered ones by it
 @MainActor var monitorProfiles: [MonitorUuid: MonitorProfile] = [:]
 
 @MainActor private var currentDisplaySetup: DisplaySetup? = nil
@@ -145,9 +145,18 @@ extension Workspace {
         guard let monitor = visibleWorkspaceToMonitor[self] ?? assignedMonitor else { return mainMonitorInfo }
         let monitors = monitorInfos
         return monitors.first { $0.uuid == monitor }
-            // The monitor is disconnected
-            ?? monitorProfiles[monitor].flatMap { $0.rect.center.monitorApproximation(among: monitors) }
+            // The monitor is disconnected, and the display setup doesn't place the workspace on another monitor
+            ?? biggestMonitor(of: monitorProfiles[monitor]?.orientation ?? layoutMonitorOrientation, among: monitors)
             ?? mainMonitorInfo
+    }
+}
+
+/// The biggest monitor of the orientation (wide or vertical). The biggest monitor of the other orientation if there is
+/// none. Of equally big monitors, the main one, then the leftmost one
+private func biggestMonitor(of orientation: Orientation?, among monitors: [MonitorInfo]) -> MonitorInfo? {
+    let sameOrientation = monitors.filter { $0.orientation == orientation }
+    return (sameOrientation.isEmpty ? monitors : sameOrientation).max { a, b in
+        (a.width * a.height, a.isMain ? 1 : 0, -a.rect.topLeftX) < (b.width * b.height, b.isMain ? 1 : 0, -b.rect.topLeftX)
     }
 }
 

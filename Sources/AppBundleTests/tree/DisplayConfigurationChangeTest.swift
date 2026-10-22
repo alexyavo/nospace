@@ -160,6 +160,40 @@ final class DisplayConfigurationChangeTest: XCTestCase {
         assertEquals(hotel.activeWorkspace.name, "O")
     }
 
+    func testWorkspaceWithoutPlacementGoesToTheBiggestMonitorOfTheSameOrientation() {
+        let laptop = testMonitor("laptop", x: 0, width: 1496, height: 967, isMain: true)
+        let smallVertical = testMonitor("small-vertical", x: 1496, width: 1080, height: 1920)
+        let bigWide = testMonitor("big-wide", x: 2576, width: 3008, height: 1692)
+        connect([laptop, smallVertical, bigWide])
+        assertTrue(laptop.setActiveWorkspace(Workspace.get(byName: "L")))
+
+        // "V" is created on another desk. The vertical monitor of that desk is on the left
+        let otherVertical = testMonitor("other-vertical", x: -1440, width: 1440, height: 2560)
+        connect([laptop, otherVertical])
+        assertTrue(otherVertical.setActiveWorkspace(Workspace.get(byName: "V")))
+
+        // The remembered desk doesn't place "V". It doesn't go to the closest monitor (the laptop)
+        connect([laptop, smallVertical, bigWide])
+        assertEquals(Workspace.get(byName: "V").workspaceMonitor.uuid, smallVertical.uuid)
+    }
+
+    func testWorkspaceWithoutPlacementGoesToTheBiggestMonitorIfNoneHasTheSameOrientation() {
+        let laptop = testMonitor("laptop", x: 0, width: 1496, height: 967, isMain: true)
+        let vertical = testMonitor("vertical", x: 1496, width: 1440, height: 2560)
+        let wide = testMonitor("wide", x: 2936, width: 2560, height: 1440)
+        connect([laptop, vertical, wide])
+        assertTrue(laptop.setActiveWorkspace(Workspace.get(byName: "L")))
+        assertTrue(vertical.setActiveWorkspace(Workspace.get(byName: "V")))
+        assertTrue(wide.setActiveWorkspace(Workspace.get(byName: "W")))
+
+        // A new desk: the new monitor pairs with the old wide monitor. The vertical monitor has no pair
+        let newWide = testMonitor("new-wide", x: -1920, width: 1920, height: 1080)
+        connect([laptop, newWide])
+
+        assertEquals(Workspace.get(byName: "W").workspaceMonitor.uuid, newWide.uuid)
+        assertEquals(Workspace.get(byName: "V").workspaceMonitor.uuid, newWide.uuid) // Rather than the closest laptop
+    }
+
     func testLayoutIsTransposedOnMonitorOfTheOtherOrientation() {
         let wide = testMonitor("wide", x: 0, width: 2560, height: 1440, isMain: true)
         let tall = testMonitor("tall", x: 2560, width: 1440, height: 2560)
