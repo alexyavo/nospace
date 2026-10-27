@@ -26,6 +26,9 @@ struct WorkspaceCommand: Command {
                 if args.autoBackAndForth && focusedWs.name == workspaceName {
                     return WorkspaceBackAndForthCommand(args: WorkspaceBackAndForthCmdArgs(rawArgs: [])).run(env, io)
                 }
+                if args.cycleWindows && focusedWs.name == workspaceName {
+                    return focusNextWindow(of: focusedWs, after: target.windowOrNil, io)
+                }
         }
         if focusedWs.name == workspaceName {
             return switch args.failIfNoop {
@@ -34,9 +37,25 @@ struct WorkspaceCommand: Command {
                     .succ(io.err("Workspace '\(workspaceName)' is already focused. Tip: use --fail-if-noop to exit with non-zero code"))
             }
         } else {
-            return .from(bool: Workspace.get(byName: workspaceName).focusWorkspace())
+            let workspace = Workspace.get(byName: workspaceName)
+            // An empty workspace is displayed on the focused monitor rather than on the monitor it belongs to.
+            // Not if workspace-to-monitor-force-assignment forbids it: then the focus goes to the monitor of the workspace
+            if workspace.isEffectivelyEmpty {
+                _ = workspace.move(to: focusedWs.workspaceMonitor)
+            }
+            return .from(bool: workspace.focusWorkspace())
         }
     }
+}
+
+/// Focuses the window after the focused one: tiling windows in DFS order, then floating ones, wrapping around.
+/// Bound to the key of the workspace, it cycles through the windows of the workspace
+@MainActor
+private func focusNextWindow(of workspace: Workspace, after focused: Window?, _ io: CmdIo) -> BinaryExitCode {
+    let windows = workspace.rootTilingContainer.allLeafWindowsRecursive + workspace.floatingWindows
+    guard !windows.isEmpty else { return .succ(io.err("Workspace '\(workspace.name)' has no windows to cycle through")) }
+    let next = focused.flatMap { focused in windows.firstIndex { $0 == focused } }.map { $0 + 1 } ?? 0
+    return .from(bool: windows[next % windows.count].focusWindow())
 }
 
 @MainActor func getNextPrevWorkspace(current: Workspace, isNext: Bool, wrapAround: Bool, stdin: String?, target: LiveFocus) -> ResOrStr<Workspace> {

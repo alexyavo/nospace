@@ -194,6 +194,37 @@ final class DisplayConfigurationChangeTest: XCTestCase {
         assertEquals(Workspace.get(byName: "V").workspaceMonitor.uuid, newWide.uuid) // Rather than the closest laptop
     }
 
+    func testMonitorsOfANewDeskConnectedOneByOneGetTheWorkspacesOfTheRememberedDesk() {
+        // The office: vertical | wide | laptop
+        let laptop = testMonitor("laptop", x: 3008, width: 1496, height: 967)
+        let officeWide = testMonitor("office-wide", x: 0, width: 3008, height: 1692, isMain: true)
+        let officeVertical = testMonitor("office-vertical", x: -1440, width: 1440, height: 2560)
+        connect([officeVertical, officeWide, laptop])
+        for (workspace, monitor) in [("C", laptop), ("D", officeWide), ("A", officeWide), ("Q", officeVertical)] {
+            assertTrue(monitor.setActiveWorkspace(Workspace.get(byName: workspace)))
+        }
+        // A day on the laptop alone. Every workspace is visited, so all of them get assigned to the laptop
+        let laptopAlone = testMonitor("laptop", x: 0, width: 1728, height: 1117, isMain: true)
+        connect([laptopAlone])
+        for workspace in ["A", "D", "Q", "C"] {
+            assertTrue(laptopAlone.setActiveWorkspace(Workspace.get(byName: workspace)))
+        }
+
+        // Home, never seen before: laptop | wide | vertical. macOS connects the monitors one by one, so the display
+        // setup "laptop + vertical" is active for a moment. It must not win over the office once the wide monitor is
+        // connected: the wide monitor would be left without workspaces, and they would stay on the laptop
+        let laptopAtHome = testMonitor("laptop", x: -1728, width: 1728, height: 1117)
+        let homeWide = testMonitor("home-wide", x: 0, width: 3200, height: 1800, isMain: true)
+        let homeVertical = testMonitor("home-vertical", x: 3200, width: 1440, height: 2560)
+        connect([laptopAtHome, homeVertical])
+        connect([laptopAtHome, homeVertical, homeWide])
+
+        assertEquals(homeWide.activeWorkspace.name, "A")
+        assertEquals(homeVertical.activeWorkspace.name, "Q")
+        assertEquals(laptopAtHome.activeWorkspace.name, "C")
+        assertEquals(Workspace.get(byName: "D").workspaceMonitor.uuid, homeWide.uuid)
+    }
+
     func testLayoutIsTransposedOnMonitorOfTheOtherOrientation() {
         let wide = testMonitor("wide", x: 0, width: 2560, height: 1440, isMain: true)
         let tall = testMonitor("tall", x: 2560, width: 1440, height: 2560)

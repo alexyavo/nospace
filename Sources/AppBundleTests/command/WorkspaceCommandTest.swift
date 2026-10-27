@@ -55,6 +55,79 @@ final class WorkspaceCommandTest: XCTestCase {
         assertEquals(focus.workspace.name, "a")
     }
 
+    func testDirect_emptyWorkspaceIsMovedToTheFocusedMonitor() async {
+        let left = testMonitor("left", x: 0, isMain: true)
+        let right = testMonitor("right", x: 1920)
+        unsafe testMonitorInfos = [left, right]
+        gcMonitors()
+        assertTrue(left.setActiveWorkspace(Workspace.get(byName: "a")))
+        assertTrue(right.setActiveWorkspace(Workspace.get(byName: "b")))
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+
+        let result = await parseCommand("workspace b").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(focus.workspace.name, "b")
+        assertEquals(left.activeWorkspace.name, "b")
+        assertNotEquals(right.activeWorkspace.name, "b")
+    }
+
+    func testDirect_workspaceWithWindowsIsFocusedOnItsMonitor() async {
+        let left = testMonitor("left", x: 0, isMain: true)
+        let right = testMonitor("right", x: 1920)
+        unsafe testMonitorInfos = [left, right]
+        gcMonitors()
+        assertTrue(left.setActiveWorkspace(Workspace.get(byName: "a")))
+        assertTrue(right.setActiveWorkspace(Workspace.get(byName: "b")))
+        TestWindow.new(id: 1, parent: Workspace.get(byName: "b").rootTilingContainer)
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+
+        let result = await parseCommand("workspace b").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(focus.workspace.name, "b")
+        assertEquals(left.activeWorkspace.name, "a")
+        assertEquals(right.activeWorkspace.name, "b")
+    }
+
+    func testParseCycleWindows() {
+        testParseSingleCommandSucc("workspace --cycle-windows A", WorkspaceCmdArgs(target: .direct(.parse("A").getOrDie())).copy(\.cycleWindows, true))
+        assertEquals(parseCommand("workspace --cycle-windows next").errorOrNil, "--cycle-windows is incompatible with (next|prev)")
+        assertEquals(parseCommand("workspace --cycle-windows --auto-back-and-forth A").errorOrNil, "--cycle-windows is incompatible with --auto-back-and-forth")
+        assertEquals(parseCommand("workspace --cycle-windows --fail-if-noop A").errorOrNil, "--cycle-windows is incompatible with --fail-if-noop")
+    }
+
+    func testDirect_cycleWindows_cyclesThroughTheWindowsOfTheFocusedWorkspace() async {
+        let workspace = Workspace.get(byName: "a")
+        workspace.rootTilingContainer.apply {
+            assertTrue(TestWindow.new(id: 1, parent: $0).focusWindow())
+            TilingContainer.newVTiles(parent: $0, adaptiveWeight: 1).apply {
+                TestWindow.new(id: 2, parent: $0)
+                TestWindow.new(id: 3, parent: $0)
+            }
+        }
+        TestWindow.new(id: 4, parent: workspace.floatingWindowsContainer)
+        assertEquals(focus.windowOrNil?.windowId, 1)
+
+        // Tiling windows in DFS order, then the floating window, then around again
+        for expected: UInt32 in [2, 3, 4, 1] {
+            let result = await parseCommand("workspace --cycle-windows a").cmdOrDie.run(.defaultEnv, .emptyStdin)
+            assertEquals(result.exitCode.rawValue, 0)
+            assertEquals(focus.windowOrNil?.windowId, expected)
+        }
+    }
+
+    func testDirect_cycleWindows_switchesToAnotherWorkspaceWithoutCycling() async {
+        Workspace.get(byName: "a").rootTilingContainer.apply {
+            TestWindow.new(id: 1, parent: $0)
+            assertTrue(TestWindow.new(id: 2, parent: $0).focusWindow())
+        }
+        assertTrue(Workspace.get(byName: "b").focusWorkspace())
+
+        let result = await parseCommand("workspace --cycle-windows a").cmdOrDie.run(.defaultEnv, .emptyStdin)
+        assertEquals(result.exitCode.rawValue, 0)
+        assertEquals(focus.workspace.name, "a")
+        assertEquals(focus.windowOrNil?.windowId, 2) // The most recently focused window of the workspace
+    }
+
     func testDirect_alreadyFocused_failIfNoop_fails() async {
         assertTrue(Workspace.get(byName: "a").focusWorkspace())
 

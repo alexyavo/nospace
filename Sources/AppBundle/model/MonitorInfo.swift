@@ -115,8 +115,25 @@ final class LazyMonitorInfo: MonitorInfo {
     var uuid: MonitorUuid { screen.uuid }
 }
 
-/// CGDisplayCreateUUIDFromDisplayID is two orders of magnitude slower than NSScreen.screens, and monitorInfos is hot
-private let displayIdToUuidCache = OSAllocatedUnfairLock<[CGDirectDisplayID: MonitorUuid]>(initialState: [:])
+/// CGDisplayCreateUUIDFromDisplayID is two orders of magnitude slower than NSScreen.screens, and monitorInfos is hot.
+///
+/// Display IDs are not stable: when displays are reconnected, a display can get the ID that another display had before
+/// (two external monitors were observed to swap their IDs). A stale entry would give a monitor the identity, and with
+/// it the workspaces, of another monitor. The cache is dropped on every display configuration change, and an entry is
+/// trusted only for the display name it was computed for
+private let displayUuidCache = OSAllocatedUnfairLock<[CGDirectDisplayID: (name: String, uuid: MonitorUuid)]>(initialState: [:])
+
+/// Must be called when the display configuration changes
+func invalidateDisplayUuidCache() {
+    displayUuidCache.withLock { $0 = [:] }
+}
+
+func displayUuid(displayId: CGDirectDisplayID, name: String, compute: () -> MonitorUuid) -> MonitorUuid {
+    if let cached = displayUuidCache.withLock({ $0[displayId] }), cached.name == name { return cached.uuid }
+    let uuid = compute()
+    displayUuidCache.withLock { $0[displayId] = (name, uuid) }
+    return uuid
+}
 
 // Note to myself: Don't use NSScreen.main, it's garbage
 // 1. The name is misleading, it's supposed to be called "focusedScreen"
@@ -144,10 +161,7 @@ extension NSScreen {
 
     fileprivate var uuid: MonitorUuid {
         guard let displayId else { return MonitorUuid("name:\(localizedName)") }
-        if let cached = displayIdToUuidCache.withLock({ $0[displayId] }) { return cached }
-        let uuid = Self.computeUuid(displayId)
-        displayIdToUuidCache.withLock { $0[displayId] = uuid }
-        return uuid
+        return displayUuid(displayId: displayId, name: localizedName) { Self.computeUuid(displayId) }
     }
 
     private static func computeUuid(_ displayId: CGDirectDisplayID) -> MonitorUuid {

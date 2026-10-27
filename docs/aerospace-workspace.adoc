@@ -9,7 +9,7 @@ include::util/man-attributes.adoc[]
 == Synopsis
 [verse]
 // tag::synopsis[]
-aerospace workspace [-h|--help] [--auto-back-and-forth] [--fail-if-noop] [--] <workspace-name>
+aerospace workspace [-h|--help] [--auto-back-and-forth] [--cycle-windows] [--fail-if-noop] [--] <workspace-name>
 aerospace workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] (next|prev)
 
 // end::synopsis[]
@@ -21,6 +21,10 @@ aerospace workspace [-h|--help] [--wrap-around] [--stdin|--no-stdin] (next|prev)
 *1. <workspace-name> syntax*
 
 {manpurpose}
+
+An empty workspace (a workspace without windows) is displayed on the focused monitor, even if it belongs to or is
+visible on another monitor. A workspace with windows is focused where it is: the focus moves to its monitor.
+`workspace-to-monitor-force-assignment` takes precedence.
 
 *2. (next|prev) syntax*
 
@@ -37,11 +41,17 @@ include::util/conditional-options-header.adoc[]
 
 --auto-back-and-forth::
 Automatic `back-and-forth` when switching to already focused workspace.
-Incompatible with `--fail-if-noop`
+Incompatible with `--fail-if-noop` and `--cycle-windows`
+
+--cycle-windows::
+If the workspace is already focused, focus its next window: tiling windows in DFS order, then floating ones, wrapping
+around. Bind `workspace --cycle-windows <name>` to the key of the workspace to cycle through its windows by pressing
+the key repeatedly.
+Incompatible with `--auto-back-and-forth` and `--fail-if-noop`
 
 --fail-if-noop::
 Exit with non-zero exit code if switch to the already focused workspace.
-Incompatible with `--auto-back-and-forth`
+Incompatible with `--auto-back-and-forth` and `--cycle-windows`
 
 --stdin::
 Read the list of workspaces from stdin.

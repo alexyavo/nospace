@@ -14,7 +14,8 @@ import Common
 ///
 /// The most similar display setup is the one with the best pairs. Of equally similar ones, the most recently active one.
 /// Workspaces of remembered monitors that are left without a pair keep their monitor
-/// (see ``Workspace/workspaceMonitor`` for how they are displayed)
+/// (see ``Workspace/workspaceMonitor`` for how they are displayed). A display setup that leaves a connected monitor
+/// without a pair is the last resort: the monitor would get no workspaces
 @MainActor
 func adaptSimilarDisplaySetup(to monitors: [MonitorInfo]) -> DisplaySetupMemory? {
     let newSetupKey = DisplaySetup(monitors.map(\.uuid)).key
@@ -76,11 +77,20 @@ private func bestMatching(_ old: [MonitorShape], _ new: [MonitorShape]) -> (cost
             visit(index + 1, usedNew, cost, pairs)
         }
     }
-    visit(0, [], Double(abs(old.count - new.count)) * monitorWithoutPairCost, [:])
+    let unpairedCost = old.count > new.count
+        ? Double(old.count - new.count) * oldMonitorWithoutPairCost
+        : Double(new.count - old.count) * newMonitorWithoutPairCost
+    visit(0, [], unpairedCost, [:])
     return best
 }
 
-private let monitorWithoutPairCost = 3.0
+/// The workspaces of a remembered monitor without a pair are displayed on the biggest monitor of the same orientation,
+/// which is fine
+private let oldMonitorWithoutPairCost = 2.0
+/// A connected monitor without a pair gets no workspaces, and they pile up on the other monitors. E.g. macOS connects
+/// the monitors of a desk one by one, and the intermediate display setup (the laptop and one of the monitors) must not
+/// be preferred over a remembered desk with all of its monitors
+private let newMonitorWithoutPairCost = 5.0
 
 private func pairCost(_ old: MonitorShape, _ new: MonitorShape) -> Double {
     if old.uuid == new.uuid { return 0 }

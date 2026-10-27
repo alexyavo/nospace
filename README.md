@@ -33,6 +33,8 @@ installed side by side.
 - Apps can be assigned to workspaces: their new windows are moved there, and you stay on the focused workspace. A rule
   can switch to the window's workspace instead
 - All windows of a workspace can be moved to another workspace at once, keeping their layout
+- Switching to an empty workspace brings it to the focused monitor, even if it's visible on another monitor. A workspace
+  with windows is focused where it is
 
 **Multiple monitors**
 - One shared pool of workspaces. Every monitor shows one workspace, and every workspace belongs to a monitor
@@ -45,7 +47,8 @@ installed side by side.
   external monitors") and restored once the setup is active again
 - A display setup that has never been active before (e.g. a new desk) gets the assignment of the most similar remembered
   one. Monitors are paired by orientation and resolution rather than by position: the vertical monitor of the new desk
-  gets the workspaces of the vertical monitor of the old desk, wherever it's placed
+  gets the workspaces of the vertical monitor of the old desk, wherever it's placed. A remembered setup that would leave
+  a connected monitor without workspaces is the last resort
 - When a workspace is displayed on a monitor of the other orientation (wide vs. vertical), its layout is transposed:
   windows side by side get stacked top to bottom in the same order, and vice versa. Only wide vs. vertical matters, so
   16:10 -> 16:9 changes nothing. A layout that already fits the new monitor is left alone
@@ -111,7 +114,7 @@ Run `nospace <command> --help` for the arguments of a command. `nospace --help` 
 | `focus` | Focus a window by direction (`left`, `down`, `up`, `right`), by DFS order or index, or by window id |
 | `focus-back-and-forth` | Switch between the current and the previously focused window |
 | `focus-monitor` | Focus a monitor by direction, by order or by pattern |
-| `workspace` | Focus a workspace by name, or the next/previous one |
+| `workspace` | Focus a workspace by name, or the next/previous one. With `--cycle-windows`, pressing the key of the focused workspace again cycles through its windows |
 | `workspace-back-and-forth` | Switch between the current and the previously focused workspace |
 | `move-mouse` | Move the mouse to the focused window or monitor |
 

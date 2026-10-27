@@ -137,6 +137,23 @@ final class Workspace: TreeNode, NonLeafTreeNodeObject, Hashable, Comparable {
 }
 
 extension Workspace {
+    /// Displays the workspace on the monitor. The monitor that displayed the workspace before gets another workspace.
+    /// Fails if `workspace-to-monitor-force-assignment` doesn't allow it
+    @MainActor
+    func move(to monitor: MonitorInfo) -> Bool {
+        let prevMonitor = isVisible ? workspaceMonitor : nil
+        guard monitor.setActiveWorkspace(self) else { return false }
+        if let prevMonitor, prevMonitor.uuid != monitor.uuid {
+            let stubWorkspace = getStubWorkspace(for: prevMonitor)
+            // On failure, the monitor is left without visible workspace. rearrangeWorkspacesOnMonitors repairs it
+            checkOrRecover(
+                prevMonitor.setActiveWorkspace(stubWorkspace),
+                "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
+            )
+        }
+        return true
+    }
+
     @MainActor
     var isVisible: Bool { visibleWorkspaceToMonitor.keys.contains(self) }
     @MainActor

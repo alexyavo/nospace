@@ -15,13 +15,7 @@ struct MoveWorkspaceToMonitorCommand: Command {
                 if targetMonitor.uuid == prevMonitor.uuid {
                     return .succ
                 }
-                if targetMonitor.setActiveWorkspace(focusedWorkspace) {
-                    let stubWorkspace = getStubWorkspace(for: prevMonitor)
-                    // On failure, the monitor is left without visible workspace. rearrangeWorkspacesOnMonitors repairs it
-                    checkOrRecover(
-                        prevMonitor.setActiveWorkspace(stubWorkspace),
-                        "getStubWorkspace generated incompatible stub workspace (\(stubWorkspace)) for the monitor (\(prevMonitor)",
-                    )
+                if focusedWorkspace.move(to: targetMonitor) {
                     return .succ
                 } else {
                     return .fail(io.err(

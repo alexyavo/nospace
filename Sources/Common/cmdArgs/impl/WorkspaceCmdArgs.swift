@@ -6,6 +6,7 @@ public struct WorkspaceCmdArgs: CmdArgs {
         help: workspace_help_generated,
         flags: [
             "--auto-back-and-forth": ArgParser(\._autoBackAndForth, constSubArgParserFun(true)),
+            "--cycle-windows": trueBoolFlag(\.cycleWindows),
             "--wrap-around": ArgParser(\._wrapAround, constSubArgParserFun(true)),
             "--fail-if-noop": trueBoolFlag(\.failIfNoop),
 
@@ -23,6 +24,7 @@ public struct WorkspaceCmdArgs: CmdArgs {
 
     public var target: Lateinit<WorkspaceTarget> = .uninitialized
     public var _autoBackAndForth: Bool?
+    public var cycleWindows: Bool = false
     public var failIfNoop: Bool = false
     public var _wrapAround: Bool?
 }
@@ -33,6 +35,9 @@ func parseWorkspaceCmdArgs(_ args: StrArrSlice) -> ParsedCmd<WorkspaceCmdArgs> {
         .filterNot("--auto-back-and-forth is incompatible with \(NextPrev.unionLiteral)") { $0._autoBackAndForth != nil && $0.target.val.isRelatve }
         .filterNot("--fail-if-noop is incompatible with \(NextPrev.unionLiteral)") { $0.failIfNoop && $0.target.val.isRelatve }
         .filterNot("--fail-if-noop is incompatible with --auto-back-and-forth") { $0.autoBackAndForth && $0.failIfNoop }
+        .filterNot("--cycle-windows is incompatible with \(NextPrev.unionLiteral)") { $0.cycleWindows && $0.target.val.isRelatve }
+        .filterNot("--cycle-windows is incompatible with --auto-back-and-forth") { $0.cycleWindows && $0.autoBackAndForth }
+        .filterNot("--cycle-windows is incompatible with --fail-if-noop") { $0.cycleWindows && $0.failIfNoop }
         .filter("--stdin and --no-stdin require using \(NextPrev.unionLiteral) argument") { ($0.commonState.explicitStdinFlag != nil).implies($0.target.val.isRelatve) }
 }
 
