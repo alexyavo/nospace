@@ -21,6 +21,30 @@ final class MenuBarTest: XCTestCase {
         assertTrue(TrayMenuModel.shared.workspaces.map(\.name).contains("b"))
     }
 
+    func testUnchangedRefreshDoesNotPublishMenuUpdates() {
+        updateTrayText()
+        var changes = 0
+        let subscription = TrayMenuModel.shared.objectWillChange.sink { changes += 1 }
+        updateTrayText()
+        updateTrayText()
+        assertEquals(changes, 0)
+        subscription.cancel()
+    }
+
+    func testSwitchCanUpdateLabelBeforeRebuildingWindowMenu() {
+        assertTrue(Workspace.get(byName: "a").focusWorkspace())
+        updateTrayText()
+        let previousRows = TrayMenuModel.shared.workspaces
+        assertTrue(Workspace.get(byName: "b").focusWorkspace())
+        updateTrayText(refreshWorkspaceMenu: false)
+        assertEquals(TrayMenuModel.shared.trayItems.first { $0.type == .workspace }?.name, "b")
+        assertEquals(TrayMenuModel.shared.workspaces, previousRows)
+
+        // Opening the menu, or completing reconciliation, rebuilds it from current state.
+        updateTrayText()
+        assertEquals(TrayMenuModel.shared.workspaces.first { $0.isFocused }?.name, "b")
+    }
+
     func testOneRowPerWindow() {
         Workspace.get(byName: "a").rootTilingContainer.apply {
             TestWindow.new(id: 1, parent: $0)

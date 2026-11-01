@@ -1,0 +1,1544 @@
+{
+  "pid": 83413,
+  "stages": [
+    {
+      "name": "baseline",
+      "windows": 9,
+      "workspaces": 16,
+      "fixture_windows": 0,
+      "idle": {
+        "seconds": 12.04469429096207,
+        "cpu_pct": 0.01994446635091809,
+        "wakeups_per_second": 0.9132651883289413,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 39338872.0,
+          "p95": 39388024.0,
+          "p99": 39388024.0,
+          "min": 39338872.0,
+          "max": 39388024.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 61751296.0,
+          "p95": 61882368.0,
+          "p99": 61882368.0,
+          "min": 61505536.0,
+          "max": 61882368.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 322.2057004583333,
+            "system_s": 159.64111175,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241143.0,
+            "write_bytes": 82591744.0,
+            "threads": 17.0
+          },
+          {
+            "t": 1.0028677498921752,
+            "user_s": 322.2058275416666,
+            "system_s": 159.64112758333331,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241144.0,
+            "write_bytes": 82591744.0,
+            "threads": 17.0
+          },
+          {
+            "t": 2.0043926248326898,
+            "user_s": 322.2058275416666,
+            "system_s": 159.64112758333331,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241144.0,
+            "write_bytes": 82591744.0,
+            "threads": 17.0
+          },
+          {
+            "t": 3.008286790922284,
+            "user_s": 322.2058530416666,
+            "system_s": 159.64120716666665,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241145.0,
+            "write_bytes": 82591744.0,
+            "threads": 17.0
+          },
+          {
+            "t": 4.013444249983877,
+            "user_s": 322.2059865833333,
+            "system_s": 159.6412469583333,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61833216.0,
+            "wakeups": 241146.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 5.017147874925286,
+            "user_s": 322.2059865833333,
+            "system_s": 159.6412469583333,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61833216.0,
+            "wakeups": 241146.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 6.022314874920994,
+            "user_s": 322.20635758333333,
+            "system_s": 159.64185345833332,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61751296.0,
+            "wakeups": 241150.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 7.027448375010863,
+            "user_s": 322.20668537499995,
+            "system_s": 159.64238216666666,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61505536.0,
+            "wakeups": 241152.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 8.032639124896377,
+            "user_s": 322.20668537499995,
+            "system_s": 159.64238216666666,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61505536.0,
+            "wakeups": 241152.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 9.033803791040555,
+            "user_s": 322.2067259583333,
+            "system_s": 159.64242929166664,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61505536.0,
+            "wakeups": 241153.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 10.03863566601649,
+            "user_s": 322.2067259583333,
+            "system_s": 159.64242929166664,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61505536.0,
+            "wakeups": 241153.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 11.043069749837741,
+            "user_s": 322.2067259583333,
+            "system_s": 159.64242929166664,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61505536.0,
+            "wakeups": 241153.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          },
+          {
+            "t": 12.04469429096207,
+            "user_s": 322.2067444583333,
+            "system_s": 159.64246999999997,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61505536.0,
+            "wakeups": 241154.0,
+            "write_bytes": 82591744.0,
+            "threads": 16.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 24.148374912329018,
+          "p95": 36.15554189309478,
+          "p99": 42.554792016744614,
+          "min": 18.720875028520823,
+          "max": 42.554792016744614
+        },
+        "cpu_ms_per_command": 43.581460416667284,
+        "seconds": 5.658729000017047,
+        "active_footprint_bytes": 153011064.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      13.1M      13.1M      11.2M      95012      20.9M      3486K     14%      95"
+      ]
+    },
+    {
+      "name": "app_0",
+      "windows": 9,
+      "workspaces": 16,
+      "fixture_windows": 0,
+      "idle": {
+        "seconds": 12.039667708100751,
+        "cpu_pct": 0.020411000753822916,
+        "wakeups_per_second": 0.8305877074391028,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 39355256.0,
+          "p95": 39437176.0,
+          "p99": 39437176.0,
+          "min": 39338872.0,
+          "max": 39437176.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 61734912.0,
+          "p95": 61882368.0,
+          "p99": 61882368.0,
+          "min": 61456384.0,
+          "max": 61882368.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 323.8132332083333,
+            "system_s": 160.0333144583333,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241471.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 1.0042622501496226,
+            "user_s": 323.8133415,
+            "system_s": 160.03336299999998,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241472.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 2.0061320001259446,
+            "user_s": 323.8133610416666,
+            "system_s": 160.0334284583333,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241473.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 3.0076410002075136,
+            "user_s": 323.8133610416666,
+            "system_s": 160.0334284583333,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241473.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 4.01278533320874,
+            "user_s": 323.8134759166666,
+            "system_s": 160.03350741666665,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61784064.0,
+            "wakeups": 241474.0,
+            "write_bytes": 82694144.0,
+            "threads": 16.0
+          },
+          {
+            "t": 5.016998999984935,
+            "user_s": 323.81352716666663,
+            "system_s": 160.03363083333332,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61784064.0,
+            "wakeups": 241475.0,
+            "write_bytes": 82694144.0,
+            "threads": 16.0
+          },
+          {
+            "t": 6.020263249985874,
+            "user_s": 323.8137425,
+            "system_s": 160.03381229166666,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61734912.0,
+            "wakeups": 241476.0,
+            "write_bytes": 82694144.0,
+            "threads": 16.0
+          },
+          {
+            "t": 7.024749333038926,
+            "user_s": 323.8140993333333,
+            "system_s": 160.03459120833332,
+            "footprint_bytes": 39355256.0,
+            "resident_bytes": 61472768.0,
+            "wakeups": 241478.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 8.026206583017483,
+            "user_s": 323.8140993333333,
+            "system_s": 160.03459120833332,
+            "footprint_bytes": 39355256.0,
+            "resident_bytes": 61472768.0,
+            "wakeups": 241478.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 9.027832000050694,
+            "user_s": 323.8140993333333,
+            "system_s": 160.03459120833332,
+            "footprint_bytes": 39355256.0,
+            "resident_bytes": 61472768.0,
+            "wakeups": 241478.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 10.029399417107925,
+            "user_s": 323.8140993333333,
+            "system_s": 160.03459120833332,
+            "footprint_bytes": 39355256.0,
+            "resident_bytes": 61472768.0,
+            "wakeups": 241478.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 11.034547000192106,
+            "user_s": 323.8141357916666,
+            "system_s": 160.034681375,
+            "footprint_bytes": 39355256.0,
+            "resident_bytes": 61472768.0,
+            "wakeups": 241479.0,
+            "write_bytes": 82694144.0,
+            "threads": 18.0
+          },
+          {
+            "t": 12.039667708100751,
+            "user_s": 323.81419674999995,
+            "system_s": 160.03480833333333,
+            "footprint_bytes": 39338872.0,
+            "resident_bytes": 61456384.0,
+            "wakeups": 241481.0,
+            "write_bytes": 82694144.0,
+            "threads": 17.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 25.823583477176726,
+          "p95": 37.01958293095231,
+          "p99": 56.41412502154708,
+          "min": 17.426790902391076,
+          "max": 56.41412502154708
+        },
+        "cpu_ms_per_command": 44.057105208332814,
+        "seconds": 5.707295582862571,
+        "active_footprint_bytes": 152994680.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      13.0M      13.0M      11.3M      95214      20.9M      3465K     14%      95"
+      ]
+    },
+    {
+      "name": "windows_1",
+      "windows": 10,
+      "workspaces": 17,
+      "fixture_windows": 1,
+      "idle": {
+        "seconds": 12.034018832957372,
+        "cpu_pct": 0.024783560460960086,
+        "wakeups_per_second": 0.7478798334062637,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 39404408.0,
+          "p95": 39437176.0,
+          "p99": 39437176.0,
+          "min": 39388024.0,
+          "max": 39437176.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 61915136.0,
+          "p95": 62259200.0,
+          "p99": 62259200.0,
+          "min": 61865984.0,
+          "max": 62259200.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 325.5905125416666,
+            "system_s": 160.46877483333333,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62259200.0,
+            "wakeups": 241822.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          },
+          {
+            "t": 1.005138374865055,
+            "user_s": 325.5906638333333,
+            "system_s": 160.468849375,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62259200.0,
+            "wakeups": 241824.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          },
+          {
+            "t": 2.0071594580076635,
+            "user_s": 325.5906638333333,
+            "system_s": 160.468849375,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62259200.0,
+            "wakeups": 241824.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          },
+          {
+            "t": 3.0093842919450253,
+            "user_s": 325.5906638333333,
+            "system_s": 160.468849375,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62259200.0,
+            "wakeups": 241824.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          },
+          {
+            "t": 4.011150166857988,
+            "user_s": 325.5906638333333,
+            "system_s": 160.468849375,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62259200.0,
+            "wakeups": 241824.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          },
+          {
+            "t": 5.011965791927651,
+            "user_s": 325.5906865416666,
+            "system_s": 160.46892062499998,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62259200.0,
+            "wakeups": 241824.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          },
+          {
+            "t": 6.012822082964703,
+            "user_s": 325.59141724999995,
+            "system_s": 160.46992687499997,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61915136.0,
+            "wakeups": 241828.0,
+            "write_bytes": 82776064.0,
+            "threads": 16.0
+          },
+          {
+            "t": 7.017953749978915,
+            "user_s": 325.59151699999995,
+            "system_s": 160.47024854166665,
+            "footprint_bytes": 39404408.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241829.0,
+            "write_bytes": 82776064.0,
+            "threads": 18.0
+          },
+          {
+            "t": 8.023114416981116,
+            "user_s": 325.59151699999995,
+            "system_s": 160.47024854166665,
+            "footprint_bytes": 39404408.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241829.0,
+            "write_bytes": 82776064.0,
+            "threads": 18.0
+          },
+          {
+            "t": 9.028199374908581,
+            "user_s": 325.59151699999995,
+            "system_s": 160.47024854166665,
+            "footprint_bytes": 39404408.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241829.0,
+            "write_bytes": 82776064.0,
+            "threads": 18.0
+          },
+          {
+            "t": 10.029164166888222,
+            "user_s": 325.59151699999995,
+            "system_s": 160.47024854166665,
+            "footprint_bytes": 39404408.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241829.0,
+            "write_bytes": 82776064.0,
+            "threads": 18.0
+          },
+          {
+            "t": 11.0322687078733,
+            "user_s": 325.59155412499996,
+            "system_s": 160.4703583333333,
+            "footprint_bytes": 39404408.0,
+            "resident_bytes": 61882368.0,
+            "wakeups": 241830.0,
+            "write_bytes": 82776064.0,
+            "threads": 18.0
+          },
+          {
+            "t": 12.034018832957372,
+            "user_s": 325.5916912916666,
+            "system_s": 160.47057854166664,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61865984.0,
+            "wakeups": 241831.0,
+            "write_bytes": 82776064.0,
+            "threads": 17.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 22.73422945290804,
+          "p95": 38.047750014811754,
+          "p99": 78.5275420639664,
+          "min": 17.60304090566933,
+          "max": 78.5275420639664
+        },
+        "cpu_ms_per_command": 42.681769791668245,
+        "seconds": 5.631786125013605,
+        "active_footprint_bytes": 152896376.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      13.3M      13.3M      11.0M      95800      21.0M      3426K     14%      95"
+      ]
+    },
+    {
+      "name": "windows_8",
+      "windows": 17,
+      "workspaces": 17,
+      "fixture_windows": 8,
+      "idle": {
+        "seconds": 12.02844383311458,
+        "cpu_pct": 0.02414589152413829,
+        "wakeups_per_second": 0.997635285702023,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 39437176.0,
+          "p95": 39469944.0,
+          "p99": 39469944.0,
+          "min": 39388024.0,
+          "max": 39469944.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 62193664.0,
+          "p95": 62455808.0,
+          "p99": 62455808.0,
+          "min": 61964288.0,
+          "max": 62455808.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 327.440216375,
+            "system_s": 160.93725016666664,
+            "footprint_bytes": 39469944.0,
+            "resident_bytes": 62455808.0,
+            "wakeups": 242197.0,
+            "write_bytes": 82862080.0,
+            "threads": 18.0
+          },
+          {
+            "t": 1.0045737919863313,
+            "user_s": 327.4405313333333,
+            "system_s": 160.93743691666666,
+            "footprint_bytes": 39469944.0,
+            "resident_bytes": 62423040.0,
+            "wakeups": 242199.0,
+            "write_bytes": 82862080.0,
+            "threads": 18.0
+          },
+          {
+            "t": 2.0097594999242574,
+            "user_s": 327.44055258333333,
+            "system_s": 160.9375049583333,
+            "footprint_bytes": 39469944.0,
+            "resident_bytes": 62423040.0,
+            "wakeups": 242200.0,
+            "write_bytes": 82862080.0,
+            "threads": 18.0
+          },
+          {
+            "t": 3.0110666670370847,
+            "user_s": 327.4406429583333,
+            "system_s": 160.93754495833332,
+            "footprint_bytes": 39420792.0,
+            "resident_bytes": 62373888.0,
+            "wakeups": 242201.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 4.011748125078157,
+            "user_s": 327.4406429583333,
+            "system_s": 160.93754495833332,
+            "footprint_bytes": 39420792.0,
+            "resident_bytes": 62373888.0,
+            "wakeups": 242201.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 5.0120996669866145,
+            "user_s": 327.4406508333333,
+            "system_s": 160.9375815,
+            "footprint_bytes": 39420792.0,
+            "resident_bytes": 62373888.0,
+            "wakeups": 242202.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 6.015286542009562,
+            "user_s": 327.4410677083333,
+            "system_s": 160.93813404166664,
+            "footprint_bytes": 39420792.0,
+            "resident_bytes": 62193664.0,
+            "wakeups": 242205.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 7.015975124901161,
+            "user_s": 327.44137879166664,
+            "system_s": 160.93870191666664,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62013440.0,
+            "wakeups": 242207.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 8.0209017500747,
+            "user_s": 327.44137879166664,
+            "system_s": 160.93870191666664,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62013440.0,
+            "wakeups": 242207.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 9.024057667003945,
+            "user_s": 327.44137879166664,
+            "system_s": 160.93870191666664,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62013440.0,
+            "wakeups": 242207.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 10.025520500028506,
+            "user_s": 327.44137879166664,
+            "system_s": 160.93870191666664,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62013440.0,
+            "wakeups": 242207.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 11.02672641701065,
+            "user_s": 327.44142129166664,
+            "system_s": 160.93876366666666,
+            "footprint_bytes": 39437176.0,
+            "resident_bytes": 62013440.0,
+            "wakeups": 242208.0,
+            "write_bytes": 82862080.0,
+            "threads": 17.0
+          },
+          {
+            "t": 12.02844383311458,
+            "user_s": 327.441521875,
+            "system_s": 160.93884904166666,
+            "footprint_bytes": 39388024.0,
+            "resident_bytes": 61964288.0,
+            "wakeups": 242209.0,
+            "write_bytes": 82862080.0,
+            "threads": 16.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 25.138937518931925,
+          "p95": 35.18162504769862,
+          "p99": 38.034999975934625,
+          "min": 19.03033396229148,
+          "max": 38.034999975934625
+        },
+        "cpu_ms_per_command": 42.42731979166692,
+        "seconds": 5.693336541997269,
+        "active_footprint_bytes": 153027448.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      13.4M      13.4M      11.0M      96679      21.1M      3356K     14%      96"
+      ]
+    },
+    {
+      "name": "windows_32_compact",
+      "windows": 41,
+      "workspaces": 17,
+      "fixture_windows": 32,
+      "idle": {
+        "seconds": 12.046314332867041,
+        "cpu_pct": 0.02540057688010252,
+        "wakeups_per_second": 0.8301294257876122,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 39945080.0,
+          "p95": 39994232.0,
+          "p99": 39994232.0,
+          "min": 39928696.0,
+          "max": 39994232.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 62849024.0,
+          "p95": 63045632.0,
+          "p99": 63045632.0,
+          "min": 62603264.0,
+          "max": 63045632.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 330.21659474999996,
+            "system_s": 161.7485585833333,
+            "footprint_bytes": 39994232.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 242761.0,
+            "write_bytes": 83021824.0,
+            "threads": 19.0
+          },
+          {
+            "t": 1.0051717078313231,
+            "user_s": 330.2167698333333,
+            "system_s": 161.74858762499997,
+            "footprint_bytes": 39994232.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 242762.0,
+            "write_bytes": 83021824.0,
+            "threads": 19.0
+          },
+          {
+            "t": 2.008241165895015,
+            "user_s": 330.2168004166666,
+            "system_s": 161.74867687499997,
+            "footprint_bytes": 39994232.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 242763.0,
+            "write_bytes": 83021824.0,
+            "threads": 19.0
+          },
+          {
+            "t": 3.013414790853858,
+            "user_s": 330.2169320833333,
+            "system_s": 161.74872112499997,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62996480.0,
+            "wakeups": 242764.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 4.016069374978542,
+            "user_s": 330.2169320833333,
+            "system_s": 161.74872112499997,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62996480.0,
+            "wakeups": 242764.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 5.018298582872376,
+            "user_s": 330.216952,
+            "system_s": 161.74879616666666,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62996480.0,
+            "wakeups": 242765.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 6.019749999977648,
+            "user_s": 330.2175101666666,
+            "system_s": 161.74928729166666,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62849024.0,
+            "wakeups": 242767.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 7.024608624866232,
+            "user_s": 330.21792904166665,
+            "system_s": 161.75006012499998,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62652416.0,
+            "wakeups": 242769.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 8.028026999905705,
+            "user_s": 330.21792904166665,
+            "system_s": 161.75006012499998,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62652416.0,
+            "wakeups": 242769.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 9.032713124994189,
+            "user_s": 330.21792904166665,
+            "system_s": 161.75006012499998,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62652416.0,
+            "wakeups": 242769.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 10.037804832914844,
+            "user_s": 330.21792904166665,
+            "system_s": 161.75006012499998,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62652416.0,
+            "wakeups": 242769.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 11.041217374848202,
+            "user_s": 330.2179614583333,
+            "system_s": 161.75011991666665,
+            "footprint_bytes": 39945080.0,
+            "resident_bytes": 62652416.0,
+            "wakeups": 242770.0,
+            "write_bytes": 83021824.0,
+            "threads": 18.0
+          },
+          {
+            "t": 12.046314332867041,
+            "user_s": 330.21804062499996,
+            "system_s": 161.75017254166664,
+            "footprint_bytes": 39928696.0,
+            "resident_bytes": 62603264.0,
+            "wakeups": 242771.0,
+            "write_bytes": 83021824.0,
+            "threads": 17.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 22.23608293570578,
+          "p95": 35.84245895035565,
+          "p99": 45.761374989524484,
+          "min": 12.4569998588413,
+          "max": 45.761374989524484
+        },
+        "cpu_ms_per_command": 33.50828020833205,
+        "seconds": 5.595381292048842,
+        "active_footprint_bytes": 153469816.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      13.8M      13.8M      10.9M     100231      21.4M      3430K     14%      96"
+      ],
+      "latency_geometry_ms": {
+        "n": 30,
+        "median": 122.91789602022618,
+        "p95": 170.8328330423683,
+        "p99": 194.71687520854175,
+        "min": 85.46620793640614,
+        "max": 194.71687520854175
+      }
+    },
+    {
+      "name": "windows_32_spread",
+      "windows": 41,
+      "workspaces": 48,
+      "fixture_windows": 32,
+      "idle": {
+        "seconds": 12.043065625010058,
+        "cpu_pct": 0.014495201811496957,
+        "wakeups_per_second": 0.7473180235196537,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 40338296.0,
+          "p95": 40387448.0,
+          "p99": 40387448.0,
+          "min": 40289144.0,
+          "max": 40387448.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 63373312.0,
+          "p95": 63471616.0,
+          "p99": 63471616.0,
+          "min": 63045632.0,
+          "max": 63471616.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 334.24923154166663,
+            "system_s": 163.0451547083333,
+            "footprint_bytes": 40387448.0,
+            "resident_bytes": 63471616.0,
+            "wakeups": 243720.0,
+            "write_bytes": 83427328.0,
+            "threads": 19.0
+          },
+          {
+            "t": 1.004263292066753,
+            "user_s": 334.24923154166663,
+            "system_s": 163.0451547083333,
+            "footprint_bytes": 40387448.0,
+            "resident_bytes": 63471616.0,
+            "wakeups": 243720.0,
+            "write_bytes": 83427328.0,
+            "threads": 19.0
+          },
+          {
+            "t": 2.007953834021464,
+            "user_s": 334.2493779166666,
+            "system_s": 163.04531266666666,
+            "footprint_bytes": 40338296.0,
+            "resident_bytes": 63422464.0,
+            "wakeups": 243722.0,
+            "write_bytes": 83427328.0,
+            "threads": 18.0
+          },
+          {
+            "t": 3.010658625047654,
+            "user_s": 334.2493779166666,
+            "system_s": 163.04531266666666,
+            "footprint_bytes": 40338296.0,
+            "resident_bytes": 63422464.0,
+            "wakeups": 243722.0,
+            "write_bytes": 83427328.0,
+            "threads": 18.0
+          },
+          {
+            "t": 4.015164708951488,
+            "user_s": 334.2493779166666,
+            "system_s": 163.04531266666666,
+            "footprint_bytes": 40338296.0,
+            "resident_bytes": 63422464.0,
+            "wakeups": 243722.0,
+            "write_bytes": 83427328.0,
+            "threads": 18.0
+          },
+          {
+            "t": 5.016212374903262,
+            "user_s": 334.24943941666663,
+            "system_s": 163.04543633333333,
+            "footprint_bytes": 40338296.0,
+            "resident_bytes": 63422464.0,
+            "wakeups": 243723.0,
+            "write_bytes": 83427328.0,
+            "threads": 18.0
+          },
+          {
+            "t": 6.019301958847791,
+            "user_s": 334.2495762083333,
+            "system_s": 163.0455854583333,
+            "footprint_bytes": 40338296.0,
+            "resident_bytes": 63373312.0,
+            "wakeups": 243724.0,
+            "write_bytes": 83427328.0,
+            "threads": 18.0
+          },
+          {
+            "t": 7.024433749960735,
+            "user_s": 334.24995541666664,
+            "system_s": 163.04603208333333,
+            "footprint_bytes": 40289144.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 243727.0,
+            "write_bytes": 83427328.0,
+            "threads": 17.0
+          },
+          {
+            "t": 8.028259333921596,
+            "user_s": 334.2499708333333,
+            "system_s": 163.04607866666666,
+            "footprint_bytes": 40289144.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 243728.0,
+            "write_bytes": 83427328.0,
+            "threads": 17.0
+          },
+          {
+            "t": 9.03219487494789,
+            "user_s": 334.2499708333333,
+            "system_s": 163.04607866666666,
+            "footprint_bytes": 40289144.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 243728.0,
+            "write_bytes": 83427328.0,
+            "threads": 17.0
+          },
+          {
+            "t": 10.032794708851725,
+            "user_s": 334.2499708333333,
+            "system_s": 163.04607866666666,
+            "footprint_bytes": 40289144.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 243728.0,
+            "write_bytes": 83427328.0,
+            "threads": 17.0
+          },
+          {
+            "t": 11.037949666846544,
+            "user_s": 334.2500044166666,
+            "system_s": 163.04612749999998,
+            "footprint_bytes": 40289144.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 243729.0,
+            "write_bytes": 83427328.0,
+            "threads": 17.0
+          },
+          {
+            "t": 12.043065625010058,
+            "user_s": 334.2500044166666,
+            "system_s": 163.04612749999998,
+            "footprint_bytes": 40289144.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 243729.0,
+            "write_bytes": 83427328.0,
+            "threads": 17.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 29.45391647517681,
+          "p95": 43.98558312095702,
+          "p99": 52.88604204542935,
+          "min": 18.201999831944704,
+          "max": 52.88604204542935
+        },
+        "cpu_ms_per_command": 37.909333333333706,
+        "seconds": 5.815368083072826,
+        "active_footprint_bytes": 153797496.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      14.2M      14.2M      10.9M     101278      21.5M      3686K     15%      96"
+      ],
+      "latency_geometry_ms": {
+        "n": 30,
+        "median": 125.65958348568529,
+        "p95": 157.0633330848068,
+        "p99": 163.1568749435246,
+        "min": 77.58566713891923,
+        "max": 163.1568749435246
+      }
+    },
+    {
+      "name": "windows_32_recompact",
+      "windows": 41,
+      "workspaces": 17,
+      "fixture_windows": 32,
+      "idle": {
+        "seconds": 12.033571958076209,
+        "cpu_pct": 0.01553362548113282,
+        "wakeups_per_second": 0.581705916114294,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 40354680.0,
+          "p95": 40403832.0,
+          "p99": 40403832.0,
+          "min": 40354680.0,
+          "max": 40403832.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 63045632.0,
+          "p95": 63193088.0,
+          "p99": 63193088.0,
+          "min": 62799872.0,
+          "max": 63193088.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 338.5564163333333,
+            "system_s": 164.36836416666665,
+            "footprint_bytes": 40403832.0,
+            "resident_bytes": 63193088.0,
+            "wakeups": 244668.0,
+            "write_bytes": 83951616.0,
+            "threads": 22.0
+          },
+          {
+            "t": 1.0012791249901056,
+            "user_s": 338.5564163333333,
+            "system_s": 164.36836416666665,
+            "footprint_bytes": 40403832.0,
+            "resident_bytes": 63193088.0,
+            "wakeups": 244668.0,
+            "write_bytes": 83951616.0,
+            "threads": 22.0
+          },
+          {
+            "t": 2.0064825410954654,
+            "user_s": 338.5565294583333,
+            "system_s": 164.3684680833333,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 63143936.0,
+            "wakeups": 244669.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 3.0101401661522686,
+            "user_s": 338.55656287499994,
+            "system_s": 164.36848666666666,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 63143936.0,
+            "wakeups": 244670.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 4.014828333165497,
+            "user_s": 338.5566409583333,
+            "system_s": 164.3686195,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 63143936.0,
+            "wakeups": 244671.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 5.019230500096455,
+            "user_s": 338.5566409583333,
+            "system_s": 164.3686195,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 63143936.0,
+            "wakeups": 244671.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 6.019498625071719,
+            "user_s": 338.5568685833333,
+            "system_s": 164.36879791666664,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 63045632.0,
+            "wakeups": 244672.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 7.02471762499772,
+            "user_s": 338.557147125,
+            "system_s": 164.36934991666666,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 62799872.0,
+            "wakeups": 244674.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 8.028935082955286,
+            "user_s": 338.557147125,
+            "system_s": 164.36934991666666,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 62799872.0,
+            "wakeups": 244674.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 9.029706875095144,
+            "user_s": 338.557147125,
+            "system_s": 164.36934991666666,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 62799872.0,
+            "wakeups": 244674.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 10.032267500180751,
+            "user_s": 338.557147125,
+            "system_s": 164.36934991666666,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 62799872.0,
+            "wakeups": 244674.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 11.03294500010088,
+            "user_s": 338.55718437499996,
+            "system_s": 164.36946537499998,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 62816256.0,
+            "wakeups": 244675.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          },
+          {
+            "t": 12.033571958076209,
+            "user_s": 338.55718437499996,
+            "system_s": 164.36946537499998,
+            "footprint_bytes": 40354680.0,
+            "resident_bytes": 62816256.0,
+            "wakeups": 244675.0,
+            "write_bytes": 83951616.0,
+            "threads": 21.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 24.648812948726118,
+          "p95": 40.0151670910418,
+          "p99": 48.45674987882376,
+          "min": 17.779417103156447,
+          "max": 48.45674987882376
+        },
+        "cpu_ms_per_command": 36.36185625000152,
+        "seconds": 5.6770295419264585,
+        "active_footprint_bytes": 153944952.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      14.0M      14.0M      11.1M     101388      21.5M      3758K     15%      96"
+      ]
+    },
+    {
+      "name": "app_0_after",
+      "windows": 9,
+      "workspaces": 16,
+      "fixture_windows": 0,
+      "idle": {
+        "seconds": 12.051840792177245,
+        "cpu_pct": 0.015886577270638063,
+        "wakeups_per_second": 0.9127236402873836,
+        "footprint_bytes": {
+          "n": 13,
+          "median": 40452984.0,
+          "p95": 40469368.0,
+          "p99": 40469368.0,
+          "min": 40452984.0,
+          "max": 40469368.0
+        },
+        "resident_bytes": {
+          "n": 13,
+          "median": 63520768.0,
+          "p95": 63619072.0,
+          "p99": 63619072.0,
+          "min": 63225856.0,
+          "max": 63619072.0
+        },
+        "samples": [
+          {
+            "t": 0,
+            "user_s": 340.0543469583333,
+            "system_s": 164.82850579166666,
+            "footprint_bytes": 40469368.0,
+            "resident_bytes": 63619072.0,
+            "wakeups": 245059.0,
+            "write_bytes": 84029440.0,
+            "threads": 21.0
+          },
+          {
+            "t": 1.0047455420717597,
+            "user_s": 340.05449804166665,
+            "system_s": 164.8286032083333,
+            "footprint_bytes": 40469368.0,
+            "resident_bytes": 63619072.0,
+            "wakeups": 245061.0,
+            "write_bytes": 84029440.0,
+            "threads": 21.0
+          },
+          {
+            "t": 2.0098871251102537,
+            "user_s": 340.05449804166665,
+            "system_s": 164.8286032083333,
+            "footprint_bytes": 40469368.0,
+            "resident_bytes": 63619072.0,
+            "wakeups": 245061.0,
+            "write_bytes": 84029440.0,
+            "threads": 21.0
+          },
+          {
+            "t": 3.015045792097226,
+            "user_s": 340.0546414583333,
+            "system_s": 164.82865279166666,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63569920.0,
+            "wakeups": 245062.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 4.020175042096525,
+            "user_s": 340.0546414583333,
+            "system_s": 164.82865279166666,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63569920.0,
+            "wakeups": 245062.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 5.024623833131045,
+            "user_s": 340.05467137499994,
+            "system_s": 164.8287548333333,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63569920.0,
+            "wakeups": 245063.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 6.025891625089571,
+            "user_s": 340.0548994583333,
+            "system_s": 164.82899525,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63520768.0,
+            "wakeups": 245065.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 7.0296973751392215,
+            "user_s": 340.0551979583333,
+            "system_s": 164.82945395833332,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63225856.0,
+            "wakeups": 245068.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 8.033363125054166,
+            "user_s": 340.0552130833333,
+            "system_s": 164.82948845833332,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63225856.0,
+            "wakeups": 245069.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 9.038513000123203,
+            "user_s": 340.0552130833333,
+            "system_s": 164.82948845833332,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63225856.0,
+            "wakeups": 245069.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 10.042781833093613,
+            "user_s": 340.0552130833333,
+            "system_s": 164.82948845833332,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63225856.0,
+            "wakeups": 245069.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 11.047939124982804,
+            "user_s": 340.0552382083333,
+            "system_s": 164.82952916666665,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63225856.0,
+            "wakeups": 245070.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          },
+          {
+            "t": 12.051840792177245,
+            "user_s": 340.0552382083333,
+            "system_s": 164.82952916666665,
+            "footprint_bytes": 40452984.0,
+            "resident_bytes": 63225856.0,
+            "wakeups": 245070.0,
+            "write_bytes": 84029440.0,
+            "threads": 20.0
+          }
+        ]
+      },
+      "refresh": {
+        "roundtrip_ms": {
+          "n": 40,
+          "median": 22.593354573473334,
+          "p95": 35.04183399491012,
+          "p99": 47.922790981829166,
+          "min": 16.123041044920683,
+          "max": 47.922790981829166
+        },
+        "cpu_ms_per_command": 42.58525729166536,
+        "seconds": 5.615610999986529,
+        "active_footprint_bytes": 154043256.0
+      },
+      "malloc_zone": [
+        "DefaultMallocZone_0x101420000               72.0M      14.3M      14.3M      11.0M      96303      21.0M      4397K     17%      96"
+      ]
+    }
+  ],
+  "original_ws": "Z",
+  "original_window": "40307",
+  "original_visible": [
+    "6",
+    "C",
+    "Z"
+  ],
+  "original_rects": {
+    "46022": [
+      3204.0,
+      34.0,
+      1432.0,
+      2521.0
+    ],
+    "50872": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "51790": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "12476": [
+      -3191.0,
+      1730.0,
+      3192.0,
+      1761.0
+    ],
+    "43849": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "43852": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1711.0
+    ],
+    "43854": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1711.0
+    ],
+    "49993": [
+      -3191.0,
+      1772.0,
+      3192.0,
+      1761.0
+    ],
+    "40307": [
+      4.0,
+      34.0,
+      3192.0,
+      1761.0
+    ]
+  },
+  "fixture_pid": 87002,
+  "restored_rects": {
+    "46022": [
+      3204.0,
+      34.0,
+      1432.0,
+      2521.0
+    ],
+    "50872": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "51790": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "12476": [
+      -3191.0,
+      1730.0,
+      3192.0,
+      1761.0
+    ],
+    "43849": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "43852": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1711.0
+    ],
+    "43854": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1711.0
+    ],
+    "49993": [
+      -3191.0,
+      1772.0,
+      3192.0,
+      1761.0
+    ],
+    "40307": [
+      4.0,
+      34.0,
+      3192.0,
+      1761.0
+    ]
+  },
+  "restored_geometry_matches": true,
+  "remaining_fixture_windows": [],
+  "remaining_workspaces": "1\n2\n3\n4\n5\nA\nC\nD\nE\nQ\nR\nS\nV\nW\nX\nZ"
+}

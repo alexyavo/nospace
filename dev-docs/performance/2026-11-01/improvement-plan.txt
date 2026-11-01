@@ -1,0 +1,258 @@
+FOLLOW-UP: profiling-report.txt contains executed profiling, the tested candidate,
+controlled native-hiding results, and updated priorities. It supersedes the
+pre-profiling hypotheses and targets below.
+
+NoSpace performance improvement plan — 2026-11-01
+
+Objective
+
+Make workspace switching depend primarily on the windows entering/leaving view,
+while preserving focus, callbacks, layout correctness and the current low idle CPU.
+This document is a plan. No runtime changes or new live benchmarks were made for it.
+
+What the measurements establish
+
+* The primary 150-switch run measured 62.9 ms median / 104.4 ms p95 completion.
+  Including control repeats: 210 switches, 63.6 ms median / 107.5 ms p95.
+* Binding-event delivery was about 4.8 ms median, first movement 20.2 ms.
+  Within individual trials, the median interval from first movement to complete
+  geometry was 41.7 ms. With 32 additional hidden windows, this became 94.1 ms.
+  This is evidence to prioritize work after dispatch, not replace the hotkey library.
+  Subscription timestamps are observations, not exact internal stage timestamps.
+* Adding 32 hidden windows in one app increased Z/Q completion from 62.8–66.4 ms
+  median to 122.9 ms. After removing them, the median returned to 65.2 ms.
+* Splitting those same windows over 31 more workspaces yielded 125.7 ms median.
+  The 2.7 ms difference is too small relative to jitter to establish a workspace
+  count latency slope. The window-related effect is much stronger in this setup.
+* NoSpace CPU per Z/Q switch increased from 65.5 ms to 84.8 ms, then 86.2 ms when
+  spread over more workspaces. CPU time is summed across threads and includes
+  follow-up work. It cannot be subtracted from wall latency to derive AX wait time.
+* Idle CPU (~0.01–0.03% of one core) and settled memory (~37–39 MiB) are already low.
+  The ~146–158 MiB active footprint warrants attribution, but it does not establish
+  a leak. Allocator pages remained after fixture cleanup even as live allocations fell.
+
+Limits that change how we should optimize
+
+1. The installed build reports d428bc8; the checkout is 88a196c2. Establish a clean,
+   reproducible Release-build baseline before attributing improvements to changes.
+   Embedded git hashes alone do not prove that a binary excluded uncommitted edits.
+2. The probe measures synthetic key delivery to WindowServer geometry, not display
+   presentation, physical-key latency, or native keyboard focus readiness.
+3. Some extreme observations include probe stalls: the 232 ms sample had an 84 ms
+   maximum polling gap. Do not attribute the entire tail to NoSpace or discard those
+   samples silently. Instrument actual stage timestamps and retain observation bounds.
+   The hidden-window slowdown remains substantial: median last-nonmatching bounds
+   were ~110 ms in both stress cases versus ~59 ms in the after-cleanup control.
+4. The extra windows belonged to one synthetic AppKit app. Repeat with multiple apps
+   and different workspace-name ordering before claiming a universal per-window cost.
+5. The ~18–21 KiB/window and ~12 KiB/workspace figures are observed footprint growth,
+   not precise live allocation sizes. Empty-only workspace overhead was not isolated.
+6. WindowServer and managed-app CPU/RAM were not included. Reducing NoSpace CPU while
+   increasing their work would not be a satisfactory optimization.
+
+Code findings and hypotheses
+
+A. Unrelated hidden windows are visited before the switch is finished.
+   Sources/AppBundle/layout/refresh.swift:163 lays out all visible workspaces, then
+   visits every invisible workspace. Workspace.all sorts by name (tree/Workspace.swift:79).
+   NoSpaceBench* sorts before Q and Z, so the benchmark adds hidden-window work ahead
+   of hiding the outgoing Q/Z window. This is a concrete scheduling mechanism that
+   can explain a substantial part of the measured completion penalty; its duration
+   still needs tracing. Different naming may change geometry timing without removing
+   the work. Native focus remains delayed until layoutWorkspaces returns (:83–85).
+
+B. Already-hidden windows still generate AX work.
+   tree/MacWindow.swift:123 only skips the initial position read for hidden windows.
+   It still awaits a size read for bottom-left hiding and queues a position write.
+   tree/MacApp.swift:150 cancels/replaces a frame job even for identical requests.
+   The worker checks enhanced accessibility UI state per frame operation (:424).
+   Tiled layout unconditionally queues size/position/size (:411); that order encodes
+   existing application compatibility fixes and should remain for actual changes.
+
+C. Writes can cause overlapping refresh work.
+   A light session performs two model refreshes, layout, and queues a heavy refresh.
+   AX moved/resized handlers schedule a heavy refresh when no mouse manipulation is
+   detected (mouse/moveWithMouse.swift:7; mouse/resizeWithMouse.swift:7).
+   App activation can also request an optimistic layout followed by another layout.
+   Heavy refresh scans apps/windows and reads fullscreen/minimized state globally
+   (normalizeLayoutReason.swift). Cancellation and repeated notifications can cause
+   queue churn; current measurements do not yet count redundant or cancelled work.
+
+D. UI and delayed maintenance can compete with switching.
+   ui/TrayMenuModel.swift:25 publishes whole workspace/window lists on each update,
+   even when values have not changed. Title refreshes read all window titles after
+   a one-second delay, with menu-open refreshes too. The delay is not a debounce
+   that waits until switching ends; these reads can share AX threads with later keys.
+   tree/frozen/persistentState.swift:75 decodes, freezes, encodes and writes state on
+   the main actor when its two-second scheduled task runs. These are candidates for
+   tail latency and allocation spikes, not measured causes yet.
+
+Implementation order
+
+0. Establish trustworthy attribution and acceptance measurements.
+
+   Build a known clean Release revision with a binary hash, config hash and monitor
+   snapshot. Reuse the existing OSSignposter instrumentation in refresh.swift and
+   util/accessibility.swift:343 instead of introducing an always-on logging system.
+   Extend it with a switch/refresh generation and timestamps for:
+     - hotkey callback entry and main-actor/session start;
+     - native-focus read and model/callback work;
+     - incoming layout, outgoing hiding and unrelated window maintenance;
+     - AX enqueue, worker start, operation end, cancellation, failure and supersession;
+     - native-focus request and externally observed focused-window change;
+     - heavy refresh, title refresh, tray publication and persistence work.
+   Count AX reads/writes, affected/unrelated windows, queue depth, completed refreshes
+   and cancelled refreshes per switch. Separate queue wait from AX call duration.
+   Correlate with a sampled CPU trace and allocation/VM trace in separate runs;
+   compare instrumented versus uninstrumented latency to quantify profiling overhead.
+
+   Extend the external harness to observe native focus/window identity as well as
+   geometry. A frontmost PID alone is insufficient for Q/Z in the same app. Preserve
+   focus-correctness checks without adding synchronous AX polling to the timed path.
+   Record native probe intervals and last-nonmatching/first-matching bounds for every
+   trial. Report long stalls explicitly instead of treating all readings as precise.
+
+1. Prioritize the actual workspace transition. Highest expected benefit.
+
+   Start in layout/refresh.swift and command/session integration. Capture visible
+   workspace assignments before and after the command and its existing callbacks.
+   Use the resulting changed-monitor/workspace set, not simply two workspace names:
+   empty-workspace moves, monitor changes and callbacks can affect multiple displays.
+
+   Queue the incoming layout and outgoing hiding before maintenance for unrelated
+   hidden windows. Preserve the incoming-before-outgoing ordering used to reduce
+   flicker. Queue native focus after the required target-window geometry operations
+   on that app's AX thread, without awaiting unrelated hidden-workspace maintenance.
+   Retain per-app AX thread confinement and the existing focus/raise semantics.
+
+   Initially preserve a full reconciliation fallback and existing callback order.
+   An unknown/stale transition, display change, config reload or new window can take
+   the full path. General commands still work; an optimization must not bypass command
+   chains, window-detected rules or focus callbacks that alter the model.
+
+   Success criterion: time to hide the outgoing workspace and establish native focus
+   no longer depends strongly on unrelated workspace ordering/count. Measure both
+   geometry and focus so a visual-only improvement cannot mask delayed keyboard input.
+
+2. Eliminate redundant AX writes and repeated hiding.
+
+   Start in tree/MacApp.swift, tree/MacWindow.swift and the AX worker completion path.
+   First coalesce identical pending frame requests instead of cancelling/requeueing
+   them. Then add a per-window desired/applied geometry generation with explicit
+   invalidation, so unchanged visible frames and known-hidden positions can be skipped.
+   Keep a bounded pending queue and prioritize current transition work over background
+   validation/title reads. An AX call already blocked inside an application cannot
+   be made preemptible merely by changing Swift task priority.
+
+   Correctness requirements:
+     - isHiddenInCorner is bookkeeping, not proof of completed OS movement. Do not
+       introduce an unconditional early return based solely on that flag.
+     - lastAppliedLayoutPhysicalRect is model intent, not confirmed OS geometry.
+     - Read setter results and propagate completion/failure; existing withWindowAsync
+       swallows errors and several setters discard Bool success results.
+     - A cancelled, partially applied, failed or superseded job must not mark the
+       newest request as applied. Completion needs a matching generation.
+     - Invalidate for real external movement/resizing, show/hide transitions, changed
+       monitor geometry/corner, config/layout changes, AX identity changes and app
+       relaunch. Reconcile uncertain state without polling every hidden window per key.
+     - Handle app-clamped sizes and incomplete notifications conservatively; retain
+       a repair path. Keep the size-position-size compatibility sequence when needed.
+
+   Success criterion: a settled, unrelated hidden window receives no repeated AX
+   position/size traffic because another workspace was switched. Direct switch work
+   approaches the affected windows plus genuinely dirty state, rather than all windows.
+
+3. Coalesce refreshes while preserving external changes.
+
+   Change scheduleCancellableCompleteRefreshSession and AX notification routing to
+   accumulate dirty windows/apps/workspaces with generation tracking. Maintain a
+   single pending reconciliation worker, processing new invalidations until caught up.
+   Yield background work for new shortcuts; avoid repeatedly restarting a full scan
+   for every notification produced by one batch of moves/resizes.
+
+   Matching self-generated notifications can acknowledge pending frame work. Do not
+   ignore all notifications for a time window: external moves, mouse drags and app
+   changes can overlap. Ambiguous events must invalidate and reconcile. Cancellation
+   must preserve pending invalidations, even when only part of an AX job completed.
+
+   Keep full discovery/recovery for startup, app lifecycle, topology changes and
+   inconsistent state. Narrow fullscreen/minimized validation to dirty state only
+   when notification coverage and fallback behavior have been verified.
+
+   Success criterion: one reconciliation worker handles the event burst for a switch,
+   with bounded pending work and no growth in queued stale frame requests. Measure
+   fewer AX calls and CPU milliseconds, not just an earlier visible first movement.
+
+4. Reduce UI publication and maintenance contention.
+
+   In ui/TrayMenuModel.swift, publish only changed values and compute each view-model
+   snapshot once. Keep the compact workspace indicator timely; build/refresh the
+   full menu and titles when needed, with bounded freshness while the menu is open.
+   Make background title requests yield to urgent work on the same app's AX thread.
+
+   If traces identify persistence stalls, capture a consistent immutable snapshot
+   on the main actor, then encode/write through a serialized worker. Preserve atomic
+   replacement, lock-screen safeguards, shutdown flushing and generation ordering so
+   an older snapshot cannot overwrite a newer one. Avoid repeated decode/encode work
+   when a state version shows that persistence-relevant data has not changed.
+
+   Profile the active memory spike before assigning it to SwiftUI, graphics surfaces,
+   temporary snapshots or another cause. Compare allocator and VM/graphics categories
+   under equivalent workloads. Optimize the attributed source, not RSS alone.
+
+5. Optimize model traversal only where profiling still shows meaningful cost.
+
+   Reuse sorted workspace lists and monitor snapshots within a valid model/display
+   generation. Normalize only mutated trees when mutations from callbacks are tracked
+   correctly; do not delete one of the two model refreshes without proving semantics.
+   Invalidate session snapshots across asynchronous changes to monitor configuration.
+   Existing display UUID caching predates the measured commit; newer code adds safe
+   invalidation. Do not remove that correctness protection or propose the cache anew.
+
+Validation matrix and merge gates
+
+Measure one isolated change per revision, keeping the same Release configuration,
+app/window mix and timing endpoint. Alternate baseline/candidate and scenario order,
+with at least three repeated batches and enough switches to assess p95. Report paired
+changes and variation; do not claim a 2–3 ms gain from one noisy run.
+
+Workloads:
+  - Existing 9-window setup, same-app and different-app switches, 1 and 3 monitors.
+  - +32 and +64 unrelated hidden windows in one app and distributed across apps.
+  - Fixed window count with extra workspaces; empty-only workspaces separately.
+  - Temporary workspace names sorted before and after the outgoing workspace.
+  - Fixed paced input (for example 2 switches/second), plus controlled rapid bursts.
+    The old harness waits after completion, so input cadence otherwise changes when
+    a candidate is faster and can confound CPU/maintenance comparisons.
+  - Both hide corners, a slow/unresponsive app, same-workspace cycling, mixed commands.
+
+Correctness coverage before enabling shortcuts through the optimized path:
+  Rapid A/B/A reversals; duplicate and superseded frame requests; partial AX failure;
+  window close/reopen and ID reuse; external resize while hidden; mouse drag/resize;
+  tiled/floating/accordion/fullscreen/minimized/hidden-app windows; dialogs/popups;
+  empty workspaces, summon/move between monitors, portrait/landscape changes and monitor
+  reconnect with reused display IDs; config reload and callbacks that change focus or
+  layout; correct geometry, native focus, callbacks, menus and persistence after settling.
+  Use existing workspace, monitor, layout and persistence tests; add targeted fake-AX
+  scheduling tests for generation/cancellation/failure behavior and real-app smoke runs.
+
+Measure NoSpace CPU, AX traffic, system/app CPU and wakeups alongside both completion
+endpoints. Keep recovery, desktop restoration and no-leftover-fixture checks. All
+changes should be independently revertible; profiling alone is not evidence of a win.
+
+Provisional objectives on this Mac, not promised results:
+  - Normal switching: median <=40 ms, p95 <=80 ms, without delayed native focus.
+  - +32 unrelated hidden windows: <=10–15 ms added median latency, versus ~60 ms today.
+  - At least ~40% less NoSpace CPU per switch at matched input cadence/app workload.
+  - Preserve idle CPU below 0.1% of one core, low wakeups, and settled memory near the
+    existing ~38 MiB; no unbounded queue or memory growth after repeated switching.
+  - Treat sub-frame presentation and active-memory targets as later goals requiring
+    compositor/allocation evidence. Geometry completion is not key-to-photon latency.
+
+Recommended first implementation slice
+
+Extend the existing trace points and focus/geometry benchmark, then prioritize incoming
+and outgoing workspace operations with a conservative full-reconciliation fallback.
+Use that evidence to add frame deduplication and dirty-window tracking next. Defer a
+threading rewrite, blanket event suppression, new periodic timers, or removal of AX
+compatibility workarounds: the present data does not justify those changes.

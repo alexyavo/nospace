@@ -1,0 +1,480 @@
+{
+  "signposts": {
+    "begins": {
+      "runLightSession(_:_:workspaceSwitch:body:)": 63,
+      "get(_:)": 2866,
+      "containingWindowId()": 1253,
+      "commandLayout": 63,
+      "applyFrame": 702,
+      "set(_:_:)": 1256,
+      "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)": 74,
+      "switchCommandsApplied": 45,
+      "nativeFocus": 48
+    },
+    "AX_by_thread": {
+      "AxAppThread PID: 22831 ID: net.waterfox.waterfox (0x2602a3c) (AeroSpaceApp, pid: 90900)": 1180,
+      "AxAppThread PID: 10353 ID: com.github.wez.wezterm (0x2602a41) (AeroSpaceApp, pid: 90900)": 1307,
+      "AxAppThread PID: 75646 ID: com.spotify.client (0x2602a42) (AeroSpaceApp, pid: 90900)": 372,
+      "AxAppThread PID: 54339 ID: com.tinyspeck.slackmacgap (0x2602a47) (AeroSpaceApp, pid: 90900)": 372,
+      "AxAppThread PID: 74586 ID: com.openai.codex (0x2602a44) (AeroSpaceApp, pid: 90900)": 302,
+      "AxAppThread PID: 91929 ID: com.todesktop.230313mzl4w4u92 (0x2602a43) (AeroSpaceApp, pid: 90900)": 369,
+      "AxAppThread PID: 2590 ID: md.obsidian (0x2602a3f) (AeroSpaceApp, pid: 90900)": 55,
+      "AxAppThread PID: 2593 ID: com.apple.finder (0x2602a40) (AeroSpaceApp, pid: 90900)": 55,
+      "AxAppThread PID: 19859 ID: com.anthropic.claudefordesktop (0x2602a46) (AeroSpaceApp, pid: 90900)": 55,
+      "AxAppThread PID: 77872 ID: com.google.Chrome (0x2602a48) (AeroSpaceApp, pid: 90900)": 55
+    },
+    "durations_ms": {
+      "containingWindowId()": {
+        "n": 1253,
+        "median": 0.060166,
+        "p95": 1.032959,
+        "p99": 18.610834,
+        "min": 0.010833,
+        "max": 56.991666
+      },
+      "get(_:)": {
+        "n": 2866,
+        "median": 0.0935,
+        "p95": 7.950583,
+        "p99": 32.905709,
+        "min": 0.017834,
+        "max": 86.96075
+      },
+      "set(_:_:)": {
+        "n": 1256,
+        "median": 0.236896,
+        "p95": 4.018167,
+        "p99": 29.259458,
+        "min": 0.03525,
+        "max": 120.043125
+      },
+      "applyFrame": {
+        "n": 702,
+        "median": 0.3504165,
+        "p95": 7.528458,
+        "p99": 75.283125,
+        "min": 0.063625,
+        "max": 181.786208
+      },
+      "commandLayout": {
+        "n": 63,
+        "median": 2.660666,
+        "p95": 25.858458,
+        "p99": 156.949875,
+        "min": 0.167375,
+        "max": 156.949875
+      },
+      "runLightSession(_:_:workspaceSwitch:body:)": {
+        "n": 63,
+        "median": 15.000458,
+        "p95": 63.180167,
+        "p99": 184.7225,
+        "min": 2.825542,
+        "max": 184.7225
+      },
+      "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)": {
+        "n": 74,
+        "median": 35.6026875,
+        "p95": 112.29675,
+        "p99": 309.140667,
+        "min": 0.405834,
+        "max": 309.140667
+      },
+      "nativeFocus": {
+        "n": 48,
+        "median": 6.8802710000000005,
+        "p95": 20.320958,
+        "p99": 22.254333,
+        "min": 3.30175,
+        "max": 22.254333
+      },
+      "switchCommandsApplied": {
+        "n": 45,
+        "median": 8.08075,
+        "p95": 24.241,
+        "p99": 79.091208,
+        "min": 3.596292,
+        "max": 79.091208
+      }
+    },
+    "unmatched_ends": 0,
+    "open_intervals": 0,
+    "metadata": [
+      {
+        "name": "containingWindowId()",
+        "message": "pid: 10,353",
+        "count": 410
+      },
+      {
+        "name": "containingWindowId()",
+        "message": "pid: 22,831",
+        "count": 348
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXEnhancedUserInterface pid: 10,353 event: hotkeyBinding",
+        "count": 122
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXSize pid: 10,353 event: hotkeyBinding",
+        "count": 122
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXPosition pid: 10,353 event: hotkeyBinding",
+        "count": 122
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 40,307",
+        "count": 113
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 49,993",
+        "count": 111
+      },
+      {
+        "name": "containingWindowId()",
+        "message": "pid: 75,646",
+        "count": 110
+      },
+      {
+        "name": "containingWindowId()",
+        "message": "pid: 91,929",
+        "count": 110
+      },
+      {
+        "name": "containingWindowId()",
+        "message": "pid: 74,586",
+        "count": 110
+      },
+      {
+        "name": "containingWindowId()",
+        "message": "pid: 54,339",
+        "count": 110
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXSize pid: 22,831 event: socketServer",
+        "count": 109
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXSize pid: 10,353 event: hotkeyBinding",
+        "count": 101
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXSize pid: 22,831 event: ax",
+        "count": 88
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXSize pid: 22,831 event: hotkeyBinding",
+        "count": 84
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXEnhancedUserInterface pid: 22,831 event: socketServer",
+        "count": 79
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXPosition pid: 22,831 event: socketServer",
+        "count": 78
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 43,852",
+        "count": 71
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 43,854",
+        "count": 70
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 12,476",
+        "count": 68
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 51,790",
+        "count": 68
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 43,849",
+        "count": 67
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 46,022",
+        "count": 67
+      },
+      {
+        "name": "applyFrame",
+        "message": "window: 50,872",
+        "count": 67
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXFocusedWindow pid: 10,353 event: hotkeyBinding",
+        "count": 67
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXFullScreen pid: 22,831 event: ax",
+        "count": 66
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXMinimized pid: 22,831 event: ax",
+        "count": 66
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXEnhancedUserInterface pid: 22,831 event: ax",
+        "count": 66
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: AXPosition pid: 22,831 event: ax",
+        "count": 66
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXFullScreen pid: 22,831 event: hotkeyBinding",
+        "count": 63
+      }
+    ]
+  },
+  "hotkey_sessions": {
+    "n": 40,
+    "duration_ms": {
+      "n": 40,
+      "median": 16.297895500000003,
+      "p95": 28.235875,
+      "p99": 34.139,
+      "min": 6.471916,
+      "max": 34.139
+    }
+  },
+  "AX_originated_by_hotkey_including_reconciliation": {
+    "AxAppThread PID: 10353 ID: com.github.wez.wezterm (0x2602a41) (AeroSpaceApp, pid: 90900)": 737,
+    "AxAppThread PID: 2590 ID: md.obsidian (0x2602a3f) (AeroSpaceApp, pid: 90900)": 21,
+    "AxAppThread PID: 2593 ID: com.apple.finder (0x2602a40) (AeroSpaceApp, pid: 90900)": 21,
+    "AxAppThread PID: 75646 ID: com.spotify.client (0x2602a42) (AeroSpaceApp, pid: 90900)": 135,
+    "AxAppThread PID: 22831 ID: net.waterfox.waterfox (0x2602a3c) (AeroSpaceApp, pid: 90900)": 405,
+    "AxAppThread PID: 91929 ID: com.todesktop.230313mzl4w4u92 (0x2602a43) (AeroSpaceApp, pid: 90900)": 135,
+    "AxAppThread PID: 74586 ID: com.openai.codex (0x2602a44) (AeroSpaceApp, pid: 90900)": 114,
+    "AxAppThread PID: 19859 ID: com.anthropic.claudefordesktop (0x2602a46) (AeroSpaceApp, pid: 90900)": 21,
+    "AxAppThread PID: 54339 ID: com.tinyspeck.slackmacgap (0x2602a47) (AeroSpaceApp, pid: 90900)": 135,
+    "AxAppThread PID: 77872 ID: com.google.Chrome (0x2602a48) (AeroSpaceApp, pid: 90900)": 21
+  },
+  "queue_delay_ms": {
+    "applyFrame": {
+      "n": 702,
+      "median": 0.016958,
+      "p95": 2.260791,
+      "p99": 15.366667,
+      "min": 0.005875,
+      "max": 174.623417
+    },
+    "nativeFocus": {
+      "n": 48,
+      "median": 0.373771,
+      "p95": 1.764,
+      "p99": 9.406291,
+      "min": 0.060625,
+      "max": 9.406291
+    }
+  },
+  "AX_during_hotkey_sessions_by_thread": {
+    "AxAppThread PID: 10353 ID: com.github.wez.wezterm (0x2602a41) (AeroSpaceApp, pid: 90900)": 441,
+    "AxAppThread PID: 22831 ID: net.waterfox.waterfox (0x2602a3c) (AeroSpaceApp, pid: 90900)": 3
+  },
+  "hotkey_phases_ms": {
+    "commandLayout": {
+      "n": 40,
+      "median": 2.386104,
+      "p95": 6.259458,
+      "p99": 8.9265,
+      "min": 1.210083,
+      "max": 8.9265
+    },
+    "switchCommandsApplied": {
+      "n": 40,
+      "median": 8.643354500000001,
+      "p95": 22.501375,
+      "p99": 27.97225,
+      "min": 3.596292,
+      "max": 27.97225
+    },
+    "nativeFocus": {
+      "n": 40,
+      "median": 6.8802710000000005,
+      "p95": 16.573,
+      "p99": 22.254333,
+      "min": 3.30175,
+      "max": 22.254333
+    }
+  },
+  "CPU": {
+    "total_sample_weight_ns": 2306000000,
+    "main_thread_pct": 85.90633130962706,
+    "exclusive_categories_pct": {
+      "UI/menu rendering": 34.99566348655681,
+      "Other runtime/system": 29.40156114483955,
+      "App enumeration/Launch Services": 20.77189939288812,
+      "Monitor queries/model": 9.887250650477016,
+      "AX IPC/calls": 4.726799653078925,
+      "Signpost overhead": 0.21682567215958368
+    },
+    "top_inclusive_sample_weight_ms": [
+      [
+        "_CFRunLoopRunSpecificWithOptions",
+        1323.0
+      ],
+      [
+        "specialized runApp(_:)",
+        1145.0
+      ],
+      [
+        "NSApplicationMain",
+        1145.0
+      ],
+      [
+        "static App.main()",
+        1145.0
+      ],
+      [
+        "runApp<A>(_:)",
+        1145.0
+      ],
+      [
+        "start",
+        1145.0
+      ],
+      [
+        "main",
+        1145.0
+      ],
+      [
+        "static AeroSpaceApp.$main()",
+        1145.0
+      ],
+      [
+        "-[NSApplication run]",
+        1145.0
+      ],
+      [
+        "-[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]",
+        1142.0
+      ],
+      [
+        "-[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]",
+        1141.0
+      ],
+      [
+        "_DPSBlockUntilNextEventMatchingListInMode",
+        1134.0
+      ],
+      [
+        "_BlockUntilNextEventMatchingListInMode",
+        1134.0
+      ],
+      [
+        "ReceiveNextEventCommon",
+        1134.0
+      ],
+      [
+        "_DPSNextEvent",
+        1134.0
+      ],
+      [
+        "RunCurrentEventLoopInMode",
+        1133.0
+      ],
+      [
+        "completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)",
+        842.0
+      ],
+      [
+        "__CFRunLoopRun",
+        817.0
+      ],
+      [
+        "thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@error @owned Error)",
+        658.0
+      ],
+      [
+        "partial apply for thunk for @escaping @isolated(any) @callee_guaranteed @async () -> (@error @owned Error)",
+        658.0
+      ],
+      [
+        "__CFRunLoopDoObservers",
+        516.0
+      ],
+      [
+        "partial apply for closure #1 in scheduleCancellableCompleteRefreshSession(_:optimisticallyPreLayoutWorkspaces:)",
+        511.0
+      ],
+      [
+        "closure #1 in scheduleCancellableCompleteRefreshSession(_:optimisticallyPreLayoutWorkspaces:)",
+        511.0
+      ],
+      [
+        "closure #1 in closure #1 in scheduleCancellableCompleteRefreshSession(_:optimisticallyPreLayoutWorkspaces:)",
+        510.0
+      ],
+      [
+        "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        510.0
+      ],
+      [
+        "partial apply for closure #1 in closure #1 in scheduleCancellableCompleteRefreshSession(_:optimisticallyPreLayoutWorkspaces:)",
+        510.0
+      ],
+      [
+        "closure #1 in runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        509.0
+      ],
+      [
+        "closure #1 in closure #1 in runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        509.0
+      ],
+      [
+        "partial apply for closure #1 in runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        509.0
+      ],
+      [
+        "__CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__",
+        504.0
+      ],
+      [
+        "-[NSRunningApplication _fetchDynamicProperties]",
+        416.0
+      ],
+      [
+        "@objc closure #1 in static NSRunLoop.addObserver(_:)",
+        414.0
+      ],
+      [
+        "specialized static NSRunLoop.flushObservers()",
+        406.0
+      ],
+      [
+        "__CFRunLoopDoTimers",
+        388.0
+      ],
+      [
+        "__CFRunLoopDoTimer",
+        387.0
+      ]
+    ]
+  }
+}

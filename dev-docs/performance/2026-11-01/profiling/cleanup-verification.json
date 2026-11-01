@@ -1,0 +1,26 @@
+{
+  "processes": [
+    {
+      "pid": 83413,
+      "state": "S",
+      "executable": "/Applications/nospace.app/Contents/MacOS/nospace"
+    }
+  ],
+  "displaced_sockets": [],
+  "mode": "main",
+  "window_count": 10,
+  "original_window_ids_still_present": true,
+  "additional_user_window_ids": [
+    "55043"
+  ],
+  "workspace_count": 16,
+  "test_workspaces": [],
+  "focused_window": "43852",
+  "native_focused_window": 43852,
+  "restoration": {
+    "production-baseline": true,
+    "production-candidate": true,
+    "production-empty-256": true
+  },
+  "installed_binary_sha256": "1792992c61ef71e1d02a1b31ce82268c3419ca0d74c08fa56782000fd5f2f7ec"
+}

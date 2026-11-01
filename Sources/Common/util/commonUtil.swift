@@ -96,6 +96,16 @@ public enum RefreshSessionEvent: Sendable, CustomStringConvertible {
     case ax(String)
     case focusFollowsMouse
 
+    /// Safe for public profiler metadata: omit CLI arguments and external event strings.
+    public var profilingName: String {
+        switch self {
+            case .socketServer: "socketServer"
+            case .globalObserver: "globalObserver"
+            case .ax: "ax"
+            default: description
+        }
+    }
+
     public var isStartup: Bool {
         if case .startup = self { return true } else { return false }
     }

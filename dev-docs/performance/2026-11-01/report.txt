@@ -1,0 +1,117 @@
+NoSpace performance measurements — 2026-11-01
+
+Scope: installed nospace.app 0.21.3, reported commit d428bc8297864bd00b57e17c51eb4c6531ec0857.
+Repository HEAD at measurement: 88a196c2. The installed app was not rebuilt or replaced.
+Hardware: Apple M3 Pro, 36 GiB RAM, macOS 27.0.1 (26A434).
+Desktop: 9 managed windows, 16 workspaces, 3 monitors. Switch tests used the 60 Hz DELL U2723QE.
+
+SHORTCUT LATENCY
+
+Primary run: 150 synthetic Option-key shortcuts, 50 alternating switches per pair.
+Timing starts immediately before CGEventPost and ends when WindowServer reports the expected
+positions and sizes for ALL incoming and outgoing windows (within 1 point).
+It does not stop at the workspace-change notification or CLI acknowledgement.
+
+Endpoint                                    Median ms    p95 ms    p99 ms
+Binding event received                            4.8       9.4      19.2
+First window movement observed                   20.2      28.5      68.5
+Workspace-change event received                  24.0      33.7      47.5
+All affected window positions complete           62.9     104.4     119.1
+
+Pair                                         Median ms    p95 ms
+Z <-> Q: WezTerm / WezTerm                       62.8     114.7
+3 <-> A: Waterfox, 1 / 2 windows                 66.4     107.5
+W <-> 2: Cursor / Slack                          60.0      75.6
+
+Primary run range: 46.2–130.9 ms. Including both 30-switch baseline/control repeats:
+210 switches; median 63.6 ms, p95 107.5 ms, p99 131.2 ms, max 231.7 ms.
+Background desktop variability caused occasional ~230 ms outliers; the machine was not isolated.
+
+RESOURCE OVERHEAD
+
+Primary 30-second idle sample: 0.0088% of one CPU core,
+37.34 MiB physical footprint, 58.91 MiB RSS,
+0.47 interrupt wakeups/second.
+Across the controlled stages, settled CPU remained ~0.01–0.03% of one core.
+During rapid switching (~3 switches/second), NoSpace consumed ~20–23% of one core,
+or 64–75 ms of summed user+system CPU per switch, including asynchronous follow-up work.
+CPU time can exceed wall latency because several threads do work and follow-up work continues.
+Physical footprint snapshots while switching were ~146–158 MiB, settling to ~37–39 MiB.
+These are NoSpace-only costs. Managed applications and WindowServer are excluded.
+
+CONTROLLED SCALING
+
+Added 1, 8, then 32 real AppKit windows from ONE disposable app. All were hidden during
+measured Z/Q switches. Redistributed the same 32 windows across 32 temporary workspaces.
+Settled memory: median of 13 process samples across 12 seconds after a 4-second settle.
+
+Scenario                         Windows Workspaces Footprint MiB RSS MiB Idle CPU%
+baseline                              9         16        37.516  58.891    0.0199
+app_0                                 9         16        37.532  58.875    0.0204
+windows_1                            10         17        37.579  59.047    0.0248
+windows_8                            17         17        37.610  59.312    0.0241
+windows_32_compact                   41         17        38.095  59.938    0.0254
+windows_32_spread                    41         48        38.470  60.438    0.0145
+windows_32_recompact                 41         17        38.485  60.125    0.0155
+app_0_after                           9         16        38.579  60.578    0.0159
+
+Observed increment for 32 windows plus one workspace: 0.5625 MiB, about 18 KiB/window.
+The slope from 8 to 32 windows was ~21 KiB/window.
+Observed increment for 31 additional workspaces: 0.375 MiB, about 12.4 KiB/workspace.
+These are approximate process-footprint increments, not exact object allocation sizes.
+Allocator pages and UI caches were retained: recompacting/closing windows did not immediately
+reduce footprint. The default malloc zone returned from ~21.5 MiB allocated to ~21.0 MiB
+after the fixture windows closed. Do not extrapolate the per-item numbers as precise constants.
+Workspace measurements are for populated workspaces; empty-only workspace overhead was not isolated.
+
+Z/Q switch comparison (same two user windows):
+  windows_32_compact: n=30, median 122.9 ms, p95 170.8 ms.
+  windows_32_spread: n=30, median 125.7 ms, p95 157.1 ms.
+  Baseline: median 62.8 ms in the primary run; 66.4 ms in the pre-fixture repeat.
+  After cleanup: median 65.2 ms, confirming recovery.
+The extra 32 hidden windows roughly doubled completion latency in this workload.
+Adding 31 workspace containers at fixed window count changed the median by only 2.7 ms,
+which is small relative to run-to-run jitter. No reliable per-workspace latency slope is established.
+
+INTERPRETATION AND LIMITS
+
+Workspaces are in-process data structures; there is no process or permanent worker per workspace.
+MacApp uses a dedicated AX thread per monitored application. Window management is event-driven.
+Every shortcut runs runLightSession, normalizes the model, lays out visible workspaces and
+visits hidden windows, then schedules a heavy refresh. Frame setting is queued on app threads.
+See Sources/AppBundle/layout/refresh.swift:60, :163 and tree/MacApp.swift:150.
+This explains why a workspace event precedes completion and why hidden windows affect switching.
+It is a code-path explanation, not a sampled attribution of time to individual functions.
+NoSpace moves hidden windows off-screen; it does not suspend their owning applications.
+
+This measures synthetic key delivery to OS-reported geometry, not physical key-to-photon latency.
+Keyboard hardware/USB/Bluetooth, compositor presentation, display scanout and pixel response
+were not instrumented. A 60 Hz refresh period is 16.7 ms; that is context, not a measured correction.
+The native bounds probe took 0.138 ms median / 0.174 ms p95 at rest. During switching, typical
+poll intervals were ~2 ms with occasional longer stalls. Completion values are observed upper
+bounds; do not interpret fractional milliseconds as sub-millisecond accuracy.
+Event timing includes asynchronous subscription delivery. It is not the exact callback timestamp.
+No-space query commands also trigger refresh work, so there were no query commands in timed
+shortcut loops. The supplemental paced true-command workload in scaling.json is not keyboard
+latency and can coalesce/cancel background refreshes; it is not an isolated per-object CPU cost.
+All tests used the existing configuration and applications, with no restart or permission changes.
+No claim is made about other hardware, app mixes, unresponsive apps, or other build versions.
+
+VALIDATION AND REPRODUCTION
+
+proc_pid_rusage CPU ticks were converted with mach_timebase_info. A 0.200011 s self-CPU
+calibration measured 0.200009 s through the probe and agreed with ps cumulative CPU time.
+All runs restored original visible workspaces, focus and cursor. Original user-window geometry
+matched afterward. The fixture app exited, no fixture windows remained, and workspace count
+returned to 16. Focus history and allocation caches naturally change during a benchmark.
+No production source/configuration changes were made. Probe build and Python syntax checks passed.
+
+From the repository root (requires existing Accessibility/event-post permission):
+  bash script/perf/build.sh /tmp/nospace-perf
+  python3 script/perf/measure.py --library /tmp/nospace-perf/probe.dylib --output /tmp/nospace-perf/latency.json --count 50 --idle-seconds 30
+  python3 script/perf/overhead.py --library /tmp/nospace-perf/probe.dylib --fixture /tmp/nospace-perf/WindowFixture.app/Contents/MacOS/WindowFixture --output /tmp/nospace-perf/scaling.json
+
+Default latency pairs and staging workspace E are specific to this desktop. The latency harness
+checks the shortcut mappings; the scaling harness refuses to use a nonempty staging workspace.
+Leave the desktop alone during measurements. Each harness restores state in a finally block.
+Raw data, vmmap summaries, environment metadata and derived summary.json accompany this report.

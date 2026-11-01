@@ -1,0 +1,271 @@
+{
+  "signposts": {
+    "begins": {
+      "runLightSession(_:_:body:)": 55,
+      "get(_:)": 4143,
+      "containingWindowId()": 2088,
+      "set(_:_:)": 1372,
+      "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)": 160
+    },
+    "AX_by_thread": {
+      "AxAppThread PID: 10353 ID: com.github.wez.wezterm (0x1ff6249) (nospace, pid: 83413)": 1369,
+      "AxAppThread PID: 74586 ID: com.openai.codex (0x1ff624f) (nospace, pid: 83413)": 622,
+      "AxAppThread PID: 75646 ID: com.spotify.client (0x1ff624a) (nospace, pid: 83413)": 582,
+      "AxAppThread PID: 54339 ID: com.tinyspeck.slackmacgap (0x25921f3) (nospace, pid: 83413)": 570,
+      "AxAppThread PID: 22831 ID: net.waterfox.waterfox (0x1ff624b) (nospace, pid: 83413)": 1388,
+      "AxAppThread PID: 91929 ID: com.todesktop.230313mzl4w4u92 (0x1ff624e) (nospace, pid: 83413)": 512,
+      "AxAppThread PID: 2590 ID: md.obsidian (0x1ff6247) (nospace, pid: 83413)": 95,
+      "AxAppThread PID: 2593 ID: com.apple.finder (0x1ff6248) (nospace, pid: 83413)": 95,
+      "AxAppThread PID: 19859 ID: com.anthropic.claudefordesktop (0x2284a99) (nospace, pid: 83413)": 94,
+      "AxAppThread PID: 77872 ID: com.google.Chrome (0x25d8114) (nospace, pid: 83413)": 94,
+      "AxAppThread PID: 96576 ID: com.1password.1password (0x202da6e) (nospace, pid: 83413)": 94
+    },
+    "durations_ms": {
+      "containingWindowId()": {
+        "n": 2088,
+        "median": 0.0603545,
+        "p95": 0.545667,
+        "p99": 8.769417,
+        "min": 0.0155,
+        "max": 93.913625
+      },
+      "get(_:)": {
+        "n": 4143,
+        "median": 0.1415,
+        "p95": 18.084042,
+        "p99": 33.650542,
+        "min": 0.018541,
+        "max": 100.089459
+      },
+      "set(_:_:)": {
+        "n": 1372,
+        "median": 0.229667,
+        "p95": 3.232458,
+        "p99": 10.748792,
+        "min": 0.042666,
+        "max": 98.467083
+      },
+      "runLightSession(_:_:body:)": {
+        "n": 55,
+        "median": 50.376084,
+        "p95": 83.767667,
+        "p99": 385.380542,
+        "min": 10.846709,
+        "max": 385.380542
+      },
+      "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)": {
+        "n": 160,
+        "median": 17.6210205,
+        "p95": 149.703209,
+        "p99": 289.992417,
+        "min": 0.124625,
+        "max": 403.056792
+      }
+    },
+    "unmatched_ends": 0,
+    "open_intervals": 0,
+    "metadata": [
+      {
+        "name": "get(_:)",
+        "message": "attr: <private> axTaskLocalAppThreadToken: Error Domain=Swift.String Code=1",
+        "count": 3223
+      },
+      {
+        "name": "containingWindowId()",
+        "message": "axTaskLocalAppThreadToken: Error Domain=Swift.String Code=1",
+        "count": 2088
+      },
+      {
+        "name": "set(_:_:)",
+        "message": "attr: <private> axTaskLocalAppThreadToken: Error Domain=Swift.String Code=1",
+        "count": 1372
+      },
+      {
+        "name": "get(_:)",
+        "message": "attr: AXEnhancedUserInterface axTaskLocalAppThreadToken: Error Domain=Swift.String Code=1",
+        "count": 920
+      },
+      {
+        "name": "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        "message": "event: <private> axTaskLocalAppThreadToken: Error Domain=Swift.String Code=1",
+        "count": 107
+      },
+      {
+        "name": "runLightSession(_:_:body:)",
+        "message": "event: <private> axTaskLocalAppThreadToken: ",
+        "count": 55
+      },
+      {
+        "name": "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        "message": "event: <private> axTaskLocalAppThreadToken: ",
+        "count": 53
+      }
+    ]
+  },
+  "hotkey_sessions": {
+    "n": 0,
+    "duration_ms": {}
+  },
+  "AX_originated_by_hotkey_including_reconciliation": {},
+  "queue_delay_ms": {},
+  "AX_during_hotkey_sessions_by_thread": {},
+  "hotkey_phases_ms": {
+    "commandLayout": {},
+    "switchCommandsApplied": {},
+    "nativeFocus": {}
+  },
+  "CPU": {
+    "total_sample_weight_ns": 3256000000,
+    "main_thread_pct": 84.64373464373465,
+    "exclusive_categories_pct": {
+      "UI/menu rendering": 32.24815724815725,
+      "Other runtime/system": 27.48771498771499,
+      "App enumeration/Launch Services": 26.074938574938578,
+      "Monitor queries/model": 7.094594594594595,
+      "AX IPC/calls": 6.87960687960688,
+      "Signpost overhead": 0.214987714987715
+    },
+    "top_inclusive_sample_weight_ms": [
+      [
+        "<deduplicated_symbol>",
+        1922.0
+      ],
+      [
+        "_CFRunLoopRunSpecificWithOptions",
+        1789.0
+      ],
+      [
+        "specialized runApp(_:)",
+        1482.0
+      ],
+      [
+        "NSApplicationMain",
+        1482.0
+      ],
+      [
+        "main",
+        1482.0
+      ],
+      [
+        "start",
+        1482.0
+      ],
+      [
+        "-[NSApplication run]",
+        1482.0
+      ],
+      [
+        "static AeroSpaceApp.$main()",
+        1482.0
+      ],
+      [
+        "static App.main()",
+        1482.0
+      ],
+      [
+        "runApp<A>(_:)",
+        1482.0
+      ],
+      [
+        "-[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:]",
+        1480.0
+      ],
+      [
+        "_DPSNextEvent",
+        1480.0
+      ],
+      [
+        "_BlockUntilNextEventMatchingListInMode",
+        1480.0
+      ],
+      [
+        "ReceiveNextEventCommon",
+        1480.0
+      ],
+      [
+        "-[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:]",
+        1480.0
+      ],
+      [
+        "_DPSBlockUntilNextEventMatchingListInMode",
+        1480.0
+      ],
+      [
+        "RunCurrentEventLoopInMode",
+        1474.0
+      ],
+      [
+        "completeTaskWithClosure(swift::AsyncContext*, swift::SwiftError*)",
+        1279.0
+      ],
+      [
+        "0x100893bb5",
+        1181.0
+      ],
+      [
+        "__CFRunLoopRun",
+        1139.0
+      ],
+      [
+        "runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        872.0
+      ],
+      [
+        "closure #1 in scheduleCancellableCompleteRefreshSession(_:optimisticallyPreLayoutWorkspaces:)",
+        872.0
+      ],
+      [
+        "closure #1 in closure #1 in runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        867.0
+      ],
+      [
+        "closure #1 in runHeavyCompleteRefreshSession(_:assumeCancellable:layoutWorkspaces:optimisticallyPreLayoutWorkspaces:)",
+        867.0
+      ],
+      [
+        "-[NSRunningApplication _fetchDynamicProperties]",
+        774.0
+      ],
+      [
+        "refresh()",
+        698.0
+      ],
+      [
+        "specialized static MacApp.refreshAllAndGetAliveWindowIds(frontmostAppBundleId:)",
+        683.0
+      ],
+      [
+        "__CFRunLoopDoObservers",
+        668.0
+      ],
+      [
+        "_LSCopyApplicationInformation",
+        656.0
+      ],
+      [
+        "__CFRUNLOOP_IS_CALLING_OUT_TO_AN_OBSERVER_CALLBACK_FUNCTION__",
+        652.0
+      ],
+      [
+        "withThrowingTaskGroup<A, B>(of:returning:isolation:body:)",
+        626.0
+      ],
+      [
+        "closure #1 in static MacApp.refreshAllAndGetAliveWindowIds(frontmostAppBundleId:)",
+        620.0
+      ],
+      [
+        "-[NSRunningApplication activationPolicy]",
+        597.0
+      ],
+      [
+        "@objc closure #1 in static NSRunLoop.addObserver(_:)",
+        586.0
+      ],
+      [
+        "specialized static NSRunLoop.flushObservers()",
+        573.0
+      ]
+    ]
+  }
+}
