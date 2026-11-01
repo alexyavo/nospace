@@ -1,0 +1,1608 @@
+{
+  "version": "nospace CLI client version: 0.21.3 d428bc8297864bd00b57e17c51eb4c6531ec0857\nnospace.app server version: 0.0.0-SNAPSHOT SNAPSHOT",
+  "windows": [
+    {
+      "app-name": "ChatGPT",
+      "app-pid": 74586,
+      "window-id": 46022,
+      "workspace": "C"
+    },
+    {
+      "app-name": "Cursor",
+      "app-pid": 91929,
+      "window-id": 50872,
+      "workspace": "W"
+    },
+    {
+      "app-name": "Slack",
+      "app-pid": 54339,
+      "window-id": 51790,
+      "workspace": "2"
+    },
+    {
+      "app-name": "Spotify",
+      "app-pid": 75646,
+      "window-id": 12476,
+      "workspace": "1"
+    },
+    {
+      "app-name": "Waterfox",
+      "app-pid": 22831,
+      "window-id": 43852,
+      "workspace": "A"
+    },
+    {
+      "app-name": "Waterfox",
+      "app-pid": 22831,
+      "window-id": 43854,
+      "workspace": "A"
+    },
+    {
+      "app-name": "Waterfox",
+      "app-pid": 22831,
+      "window-id": 43849,
+      "workspace": "3"
+    },
+    {
+      "app-name": "WezTerm",
+      "app-pid": 10353,
+      "window-id": 49993,
+      "workspace": "Q"
+    },
+    {
+      "app-name": "WezTerm",
+      "app-pid": 10353,
+      "window-id": 40307,
+      "workspace": "Z"
+    }
+  ],
+  "workspaces": "1|DELL U2723QE|false\n2|DELL U2723QE|false\n3|DELL U2723QE|false\n4|DELL U2515H|false\n5|Built-in Retina Display|true\nA|DELL U2515H|true\nC|DELL U2515H|false\nD|DELL U2515H|false\nE|DELL U2723QE|false\nQ|DELL U2723QE|false\nR|DELL U2515H|false\nS|DELL U2515H|false\nV|DELL U2515H|false\nW|DELL U2723QE|false\nX|DELL U2723QE|false\nZ|DELL U2723QE|true",
+  "original_ws": "A",
+  "original_window": "43854",
+  "visible": [
+    "5",
+    "A",
+    "Z"
+  ],
+  "pid": 90900,
+  "started": "2026-11-01T17:35:17+0200",
+  "trials": [
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 81.90491702407598,
+      "geometry_lower_ms": 77.93591707013547,
+      "first_move_ms": 51.88958300277591,
+      "poll_gap_ms": {
+        "n": 15,
+        "median": 1.564333913847804,
+        "p95": 36.47866705432534,
+        "p99": 36.47866705432534,
+        "min": 1.3264580629765987,
+        "max": 36.47866705432534
+      },
+      "focus_check_started_ms": 81.91399998031557,
+      "focus_confirmed_ms": 83.55404203757644,
+      "binding-triggered_ms": 44.130542082712054,
+      "focused-workspace-changed_ms": 44.85720791853964
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 39.250790840014815,
+      "geometry_lower_ms": 34.98787502758205,
+      "first_move_ms": 15.646541025489569,
+      "poll_gap_ms": {
+        "n": 13,
+        "median": 1.933624967932701,
+        "p95": 12.337208958342671,
+        "p99": 12.337208958342671,
+        "min": 0.8874158374965191,
+        "max": 12.337208958342671
+      },
+      "focus_check_started_ms": 39.26874999888241,
+      "focus_confirmed_ms": 40.43941595591605,
+      "binding-triggered_ms": 7.960665971040726,
+      "focused-workspace-changed_ms": 9.583165869116783
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 21.046499954536557,
+      "geometry_lower_ms": 17.42704096250236,
+      "first_move_ms": 14.434375101700425,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.8082704627886415,
+        "p95": 4.693791968747973,
+        "p99": 4.693791968747973,
+        "min": 0.5777501501142979,
+        "max": 4.693791968747973
+      },
+      "focus_check_started_ms": 21.105749998241663,
+      "focus_confirmed_ms": 24.57337500527501,
+      "binding-triggered_ms": 4.128583008423448,
+      "focused-workspace-changed_ms": 5.923666059970856
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 26.79449995048344,
+      "geometry_lower_ms": 23.597833001986146,
+      "first_move_ms": 26.79449995048344,
+      "poll_gap_ms": {
+        "n": 11,
+        "median": 2.052958123385906,
+        "p95": 5.541541147977114,
+        "p99": 5.541541147977114,
+        "min": 0.8916668593883514,
+        "max": 5.541541147977114
+      },
+      "focus_check_started_ms": 26.837707962840796,
+      "focus_confirmed_ms": 32.961416989564896,
+      "binding-triggered_ms": 8.130457950755954,
+      "focused-workspace-changed_ms": 13.33220792002976
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 32.24958386272192,
+      "geometry_lower_ms": 30.109041836112738,
+      "first_move_ms": 14.208749867975712,
+      "poll_gap_ms": {
+        "n": 12,
+        "median": 1.7553329234942794,
+        "p95": 11.173625010997057,
+        "p99": 11.173625010997057,
+        "min": 0.8518339600414038,
+        "max": 11.173625010997057
+      },
+      "focus_check_started_ms": 32.26804197765887,
+      "focus_confirmed_ms": 33.02504192106426,
+      "binding-triggered_ms": 6.195999914780259,
+      "focused-workspace-changed_ms": 8.008916862308979
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 33.08975021354854,
+      "geometry_lower_ms": 29.87787500023842,
+      "first_move_ms": 12.58895918726921,
+      "poll_gap_ms": {
+        "n": 13,
+        "median": 1.8075001426041126,
+        "p95": 8.544708136469126,
+        "p99": 8.544708136469126,
+        "min": 0.7345841731876135,
+        "max": 8.544708136469126
+      },
+      "focus_check_started_ms": 33.11266703531146,
+      "focus_confirmed_ms": 41.40454204753041,
+      "binding-triggered_ms": 5.050167208537459,
+      "focused-workspace-changed_ms": 6.696084048599005
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 21.22412482276559,
+      "geometry_lower_ms": 17.328874906525016,
+      "first_move_ms": 14.156583929434419,
+      "poll_gap_ms": {
+        "n": 11,
+        "median": 1.8735830672085285,
+        "p95": 2.9461670201271772,
+        "p99": 2.9461670201271772,
+        "min": 0.7765418849885464,
+        "max": 2.9461670201271772
+      },
+      "focus_check_started_ms": 21.342499880120158,
+      "focus_confirmed_ms": 34.312541829422116,
+      "binding-triggered_ms": 4.900750005617738,
+      "focused-workspace-changed_ms": 6.245416821911931
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 15.818791929632425,
+      "geometry_lower_ms": 13.415874913334846,
+      "first_move_ms": 13.767958851531148,
+      "poll_gap_ms": {
+        "n": 9,
+        "median": 1.5300000086426735,
+        "p95": 3.5880408249795437,
+        "p99": 3.5880408249795437,
+        "min": 0.8281250484287739,
+        "max": 3.5880408249795437
+      },
+      "focus_check_started_ms": 15.923667000606656,
+      "focus_confirmed_ms": 16.255166847258806,
+      "binding-triggered_ms": 3.628792008385062,
+      "focused-workspace-changed_ms": 5.20062493160367
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 32.3274580296129,
+      "geometry_lower_ms": 29.850292019546032,
+      "first_move_ms": 32.3274580296129,
+      "poll_gap_ms": {
+        "n": 15,
+        "median": 1.8421248532831669,
+        "p95": 5.575207993388176,
+        "p99": 5.575207993388176,
+        "min": 0.8553748484700918,
+        "max": 5.575207993388176
+      },
+      "focus_check_started_ms": 32.35800005495548,
+      "focus_confirmed_ms": 32.648917054757476,
+      "binding-triggered_ms": 3.6124170292168856,
+      "focused-workspace-changed_ms": 6.28812494687736
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 20.971916848793626,
+      "geometry_lower_ms": 18.10487499460578,
+      "first_move_ms": 12.922124937176704,
+      "poll_gap_ms": {
+        "n": 12,
+        "median": 1.7282915068790317,
+        "p95": 2.435874892398715,
+        "p99": 2.435874892398715,
+        "min": 0.6991669069975615,
+        "max": 2.435874892398715
+      },
+      "focus_check_started_ms": 21.08229184523225,
+      "focus_confirmed_ms": 21.44445781596005,
+      "binding-triggered_ms": 4.786707926541567,
+      "focused-workspace-changed_ms": 7.279082899913192
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 43.33241586573422,
+      "geometry_lower_ms": 39.903291035443544,
+      "first_move_ms": 16.07154100202024,
+      "poll_gap_ms": {
+        "n": 15,
+        "median": 1.8124580383300781,
+        "p95": 12.099874904379249,
+        "p99": 12.099874904379249,
+        "min": 1.677667023614049,
+        "max": 12.099874904379249
+      },
+      "focus_check_started_ms": 43.35225000977516,
+      "focus_confirmed_ms": 44.95445801876485,
+      "binding-triggered_ms": 7.041875040158629,
+      "focused-workspace-changed_ms": 10.444707935675979
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 36.64266597479582,
+      "geometry_lower_ms": 30.942457960918546,
+      "first_move_ms": 12.803165940567851,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 1.7396460752934217,
+        "p95": 10.012667160481215,
+        "p99": 10.012667160481215,
+        "min": 0.8805408142507076,
+        "max": 10.012667160481215
+      },
+      "focus_check_started_ms": 36.66483284905553,
+      "focus_confirmed_ms": 43.002957943826914,
+      "binding-triggered_ms": 5.040332907810807,
+      "focused-workspace-changed_ms": 6.826040800660849
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 23.89658405445516,
+      "geometry_lower_ms": 20.56916686706245,
+      "first_move_ms": 23.89658405445516,
+      "poll_gap_ms": {
+        "n": 12,
+        "median": 1.7828335985541344,
+        "p95": 3.8495410699397326,
+        "p99": 3.8495410699397326,
+        "min": 0.9934999980032444,
+        "max": 3.8495410699397326
+      },
+      "focus_check_started_ms": 23.94324983470142,
+      "focus_confirmed_ms": 25.53504193201661,
+      "binding-triggered_ms": 4.878917010501027,
+      "focused-workspace-changed_ms": 6.44458387978375
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 32.831624848768115,
+      "geometry_lower_ms": 28.084208955988288,
+      "first_move_ms": 32.831624848768115,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 1.7493539489805698,
+        "p95": 6.606249837204814,
+        "p99": 6.606249837204814,
+        "min": 1.6242919955402613,
+        "max": 6.606249837204814
+      },
+      "focus_check_started_ms": 32.86808403208852,
+      "focus_confirmed_ms": 40.49208387732506,
+      "binding-triggered_ms": 6.163083948194981,
+      "focused-workspace-changed_ms": 8.264499949291348
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 17.311708070337772,
+      "geometry_lower_ms": 15.226792078465223,
+      "first_move_ms": 15.48841712065041,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.8576249713078141,
+        "p95": 2.0292920526117086,
+        "p99": 2.0292920526117086,
+        "min": 0.7903750520199537,
+        "max": 2.0292920526117086
+      },
+      "focus_check_started_ms": 17.39162509329617,
+      "focus_confirmed_ms": 19.487750018015504,
+      "binding-triggered_ms": 5.351125029847026,
+      "focused-workspace-changed_ms": 8.166708052158356
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 36.424166057258844,
+      "geometry_lower_ms": 33.93795806914568,
+      "first_move_ms": 31.040332978591323,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 1.7352290451526642,
+        "p95": 10.278374888002872,
+        "p99": 10.278374888002872,
+        "min": 0.9748330339789391,
+        "max": 10.278374888002872
+      },
+      "focus_check_started_ms": 36.44512500613928,
+      "focus_confirmed_ms": 36.711249966174364,
+      "binding-triggered_ms": 3.839791053906083,
+      "focused-workspace-changed_ms": 14.63158312253654
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 45.62320886179805,
+      "geometry_lower_ms": 35.29408387839794,
+      "first_move_ms": 22.757750004529953,
+      "poll_gap_ms": {
+        "n": 16,
+        "median": 1.9455834990367293,
+        "p95": 10.032500140368938,
+        "p99": 10.032500140368938,
+        "min": 0.5715419538319111,
+        "max": 10.032500140368938
+      },
+      "focus_check_started_ms": 45.631874818354845,
+      "focus_confirmed_ms": 46.1149588227272,
+      "binding-triggered_ms": 8.344874950125813,
+      "focused-workspace-changed_ms": 10.875541949644685
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 36.137707997113466,
+      "geometry_lower_ms": 31.8961248267442,
+      "first_move_ms": 19.777290988713503,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 1.99908297508955,
+        "p95": 7.970999926328659,
+        "p99": 7.970999926328659,
+        "min": 0.6536250002682209,
+        "max": 7.970999926328659
+      },
+      "focus_check_started_ms": 36.16233286447823,
+      "focus_confirmed_ms": 42.86412498913705,
+      "binding-triggered_ms": 6.6559158731251955,
+      "focused-workspace-changed_ms": 11.455207830294967
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 21.13129198551178,
+      "geometry_lower_ms": 18.07533297687769,
+      "first_move_ms": 16.905958065763116,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.860791933722794,
+        "p95": 4.433958092704415,
+        "p99": 4.433958092704415,
+        "min": 1.1437919456511736,
+        "max": 4.433958092704415
+      },
+      "focus_check_started_ms": 21.150333108380437,
+      "focus_confirmed_ms": 26.50687494315207,
+      "binding-triggered_ms": 5.40366698987782,
+      "focused-workspace-changed_ms": 9.079167153686285
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 25.8374169934541,
+      "geometry_lower_ms": 14.083625050261617,
+      "first_move_ms": 12.913834070786834,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.7132916254922748,
+        "p95": 11.172291822731495,
+        "p99": 11.172291822731495,
+        "min": 0.6534999702125788,
+        "max": 11.172291822731495
+      },
+      "focus_check_started_ms": 25.892124976962805,
+      "focus_confirmed_ms": 27.38620899617672,
+      "binding-triggered_ms": 3.7611250299960375,
+      "focused-workspace-changed_ms": 6.41866703517735
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 43.43479196541011,
+      "geometry_lower_ms": 36.85208410024643,
+      "first_move_ms": 15.897959005087614,
+      "poll_gap_ms": {
+        "n": 15,
+        "median": 1.9664589781314135,
+        "p95": 10.379208950325847,
+        "p99": 10.379208950325847,
+        "min": 0.8248339872807264,
+        "max": 10.379208950325847
+      },
+      "focus_check_started_ms": 43.45958400517702,
+      "focus_confirmed_ms": 44.99212512746453,
+      "binding-triggered_ms": 5.965500138700008,
+      "focused-workspace-changed_ms": 8.234750013798475
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 21.648416994139552,
+      "geometry_lower_ms": 19.731208914890885,
+      "first_move_ms": 12.437708908692002,
+      "poll_gap_ms": {
+        "n": 12,
+        "median": 1.6228544991463423,
+        "p95": 4.538332810625434,
+        "p99": 4.538332810625434,
+        "min": 0.7725418545305729,
+        "max": 4.538332810625434
+      },
+      "focus_check_started_ms": 21.65724989026785,
+      "focus_confirmed_ms": 23.160459008067846,
+      "binding-triggered_ms": 3.7532090209424496,
+      "focused-workspace-changed_ms": 5.642166826874018
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 25.017417035996914,
+      "geometry_lower_ms": 16.215916955843568,
+      "first_move_ms": 13.274000026285648,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.7684788908809423,
+        "p95": 8.010625140741467,
+        "p99": 8.010625140741467,
+        "min": 0.6566669326275587,
+        "max": 8.010625140741467
+      },
+      "focus_check_started_ms": 25.08454187773168,
+      "focus_confirmed_ms": 29.190042056143284,
+      "binding-triggered_ms": 6.250083912163973,
+      "focused-workspace-changed_ms": 8.059666957706213
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 29.650083044543862,
+      "geometry_lower_ms": 19.406125182285905,
+      "first_move_ms": 14.510042034089565,
+      "poll_gap_ms": {
+        "n": 13,
+        "median": 1.773166935890913,
+        "p95": 9.440457914024591,
+        "p99": 9.440457914024591,
+        "min": 0.6608751136809587,
+        "max": 9.440457914024591
+      },
+      "focus_check_started_ms": 29.675417114049196,
+      "focus_confirmed_ms": 33.3875420037657,
+      "binding-triggered_ms": 3.570707980543375,
+      "focused-workspace-changed_ms": 6.905333139002323
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 33.53399992920458,
+      "geometry_lower_ms": 30.092832865193486,
+      "first_move_ms": 16.361874993890524,
+      "poll_gap_ms": {
+        "n": 13,
+        "median": 1.8303331453353167,
+        "p95": 8.930625161156058,
+        "p99": 8.930625161156058,
+        "min": 0.7033329457044601,
+        "max": 8.930625161156058
+      },
+      "focus_check_started_ms": 33.55104080401361,
+      "focus_confirmed_ms": 34.072165843099356,
+      "binding-triggered_ms": 5.45629090629518,
+      "focused-workspace-changed_ms": 7.355083012953401
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 47.6798340678215,
+      "geometry_lower_ms": 43.03479217924178,
+      "first_move_ms": 16.553709050640464,
+      "poll_gap_ms": {
+        "n": 18,
+        "median": 1.8944790353998542,
+        "p95": 11.245874920859933,
+        "p99": 11.245874920859933,
+        "min": 0.865250127390027,
+        "max": 11.245874920859933
+      },
+      "focus_check_started_ms": 47.706125071272254,
+      "focus_confirmed_ms": 50.47545908018947,
+      "binding-triggered_ms": 6.053999997675419,
+      "focused-workspace-changed_ms": 9.280292084440589
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 29.773292131721973,
+      "geometry_lower_ms": 27.083917055279016,
+      "first_move_ms": 29.773292131721973,
+      "poll_gap_ms": {
+        "n": 13,
+        "median": 1.809542067348957,
+        "p95": 6.284999893978238,
+        "p99": 6.284999893978238,
+        "min": 1.5273329336196184,
+        "max": 6.284999893978238
+      },
+      "focus_check_started_ms": 29.803042067214847,
+      "focus_confirmed_ms": 31.628374941647053,
+      "binding-triggered_ms": 6.296209059655666,
+      "focused-workspace-changed_ms": 12.351459125056863
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 44.942749897018075,
+      "geometry_lower_ms": 39.5260420627892,
+      "first_move_ms": 28.009333880618215,
+      "poll_gap_ms": {
+        "n": 15,
+        "median": 2.0905002020299435,
+        "p95": 11.403541779145598,
+        "p99": 11.403541779145598,
+        "min": 0.8849999867379665,
+        "max": 11.403541779145598
+      },
+      "focus_check_started_ms": 44.95562496595085,
+      "focus_confirmed_ms": 45.40729196742177,
+      "binding-triggered_ms": 7.3177090380340815,
+      "focused-workspace-changed_ms": 9.620584081858397
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 28.553042095154524,
+      "geometry_lower_ms": 22.661417024210095,
+      "first_move_ms": 28.553042095154524,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 1.8970000091940165,
+        "p95": 4.608415998518467,
+        "p99": 4.608415998518467,
+        "min": 0.7747500203549862,
+        "max": 4.608415998518467
+      },
+      "focus_check_started_ms": 28.582709142938256,
+      "focus_confirmed_ms": 29.281959170475602,
+      "binding-triggered_ms": 5.029292078688741,
+      "focused-workspace-changed_ms": 9.316875133663416
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 23.373874835669994,
+      "geometry_lower_ms": 15.5692498665303,
+      "first_move_ms": 12.968041002750397,
+      "poll_gap_ms": {
+        "n": 11,
+        "median": 1.7629999201744795,
+        "p95": 4.678458906710148,
+        "p99": 4.678458906710148,
+        "min": 0.7639159448444843,
+        "max": 4.678458906710148
+      },
+      "focus_check_started_ms": 23.486749967560172,
+      "focus_confirmed_ms": 31.662625027820468,
+      "binding-triggered_ms": 4.242958035320044,
+      "focused-workspace-changed_ms": 6.202290998771787
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 31.73133311793208,
+      "geometry_lower_ms": 24.550291011109948,
+      "first_move_ms": 31.73133311793208,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 2.040437888354063,
+        "p95": 6.2403331976383924,
+        "p99": 6.2403331976383924,
+        "min": 1.2454581446945667,
+        "max": 6.2403331976383924
+      },
+      "focus_check_started_ms": 31.780791003257036,
+      "focus_confirmed_ms": 32.97349996864796,
+      "binding-triggered_ms": 4.504665965214372,
+      "focused-workspace-changed_ms": 9.320083074271679
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 24.712375132367015,
+      "geometry_lower_ms": 22.9739579372108,
+      "first_move_ms": 17.800166038796306,
+      "poll_gap_ms": {
+        "n": 12,
+        "median": 1.5614584553986788,
+        "p95": 7.363625103607774,
+        "p99": 7.363625103607774,
+        "min": 0.7903750520199537,
+        "max": 7.363625103607774
+      },
+      "focus_check_started_ms": 24.723707931116223,
+      "focus_confirmed_ms": 25.490290950983763,
+      "binding-triggered_ms": 4.23579104244709,
+      "focused-workspace-changed_ms": 5.544207990169525
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 25.80800000578165,
+      "geometry_lower_ms": 13.058916199952364,
+      "first_move_ms": 13.647916028276086,
+      "poll_gap_ms": {
+        "n": 9,
+        "median": 1.7386670224368572,
+        "p95": 12.160083977505565,
+        "p99": 12.160083977505565,
+        "min": 1.3816661667078733,
+        "max": 12.160083977505565
+      },
+      "focus_check_started_ms": 25.865458184853196,
+      "focus_confirmed_ms": 31.53129108250141,
+      "binding-triggered_ms": 5.286041181534529,
+      "focused-workspace-changed_ms": 6.764625199139118
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 27.820416959002614,
+      "geometry_lower_ms": 24.89870903082192,
+      "first_move_ms": 27.820416959002614,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.9236250082030892,
+        "p95": 8.49366607144475,
+        "p99": 8.49366607144475,
+        "min": 1.6990420408546925,
+        "max": 8.49366607144475
+      },
+      "focus_check_started_ms": 27.841749833896756,
+      "focus_confirmed_ms": 33.249625004827976,
+      "binding-triggered_ms": 7.583416998386383,
+      "focused-workspace-changed_ms": 10.09345892816782
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 27.23879204131663,
+      "geometry_lower_ms": 22.091499995440245,
+      "first_move_ms": 19.11308290436864,
+      "poll_gap_ms": {
+        "n": 11,
+        "median": 1.8646670505404472,
+        "p95": 4.872665973380208,
+        "p99": 4.872665973380208,
+        "min": 1.685915980488062,
+        "max": 4.872665973380208
+      },
+      "focus_check_started_ms": 27.276291977614164,
+      "focus_confirmed_ms": 31.693083001300693,
+      "binding-triggered_ms": 8.071166928857565,
+      "focused-workspace-changed_ms": 10.336041916161776
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 31.182292150333524,
+      "geometry_lower_ms": 28.845167020335793,
+      "first_move_ms": 22.93700003065169,
+      "poll_gap_ms": {
+        "n": 14,
+        "median": 1.7530835466459394,
+        "p95": 6.013042060658336,
+        "p99": 6.013042060658336,
+        "min": 0.9433750528842211,
+        "max": 6.013042060658336
+      },
+      "focus_check_started_ms": 31.2002080027014,
+      "focus_confirmed_ms": 31.619958113878965,
+      "binding-triggered_ms": 3.843375016003847,
+      "focused-workspace-changed_ms": 10.763375088572502
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 25.783417047932744,
+      "geometry_lower_ms": 15.363042009994388,
+      "first_move_ms": 15.868167160078883,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.8012295477092266,
+        "p95": 9.91524988785386,
+        "p99": 9.91524988785386,
+        "min": 1.2976250145584345,
+        "max": 9.91524988785386
+      },
+      "focus_check_started_ms": 25.84295906126499,
+      "focus_confirmed_ms": 31.60924999974668,
+      "binding-triggered_ms": 5.034249974414706,
+      "focused-workspace-changed_ms": 10.157209122553468
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 28.567834058776498,
+      "geometry_lower_ms": 18.31820886582136,
+      "first_move_ms": 15.48300008289516,
+      "poll_gap_ms": {
+        "n": 11,
+        "median": 1.877791015431285,
+        "p95": 9.52254212461412,
+        "p99": 9.52254212461412,
+        "min": 0.917874975129962,
+        "max": 9.52254212461412
+      },
+      "focus_check_started_ms": 28.588792076334357,
+      "focus_confirmed_ms": 30.942708952352405,
+      "binding-triggered_ms": 6.534334039315581,
+      "focused-workspace-changed_ms": 9.421333903446794
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Z",
+      "geometry_ms": 25.48845810815692,
+      "geometry_lower_ms": 17.266042064875364,
+      "first_move_ms": 14.434250071644783,
+      "poll_gap_ms": {
+        "n": 10,
+        "median": 1.713708508759737,
+        "p95": 7.688458077609539,
+        "p99": 7.688458077609539,
+        "min": 0.6689999718219042,
+        "max": 7.688458077609539
+      },
+      "focus_check_started_ms": 25.61112493276596,
+      "focus_confirmed_ms": 26.507833041250706,
+      "binding-triggered_ms": 3.8590419571846724,
+      "focused-workspace-changed_ms": 6.066041998565197
+    },
+    {
+      "pair": "Z-Q",
+      "target": "Q",
+      "geometry_ms": 17.704166937619448,
+      "geometry_lower_ms": 14.789583859965205,
+      "first_move_ms": 15.373667003586888,
+      "poll_gap_ms": {
+        "n": 9,
+        "median": 1.6413331031799316,
+        "p95": 4.698541946709156,
+        "p99": 4.698541946709156,
+        "min": 0.8585418108850718,
+        "max": 4.698541946709156
+      },
+      "focus_check_started_ms": 17.769708996638656,
+      "focus_confirmed_ms": 18.353958847001195,
+      "binding-triggered_ms": 3.8110418245196342,
+      "focused-workspace-changed_ms": 5.21037494763732
+    }
+  ],
+  "calibration": {
+    "Z-Q": {
+      "Z": {
+        "49993": [
+          -3191.0,
+          1772.0,
+          3192.0,
+          1761.0
+        ],
+        "40307": [
+          4.0,
+          34.0,
+          3192.0,
+          1761.0
+        ]
+      },
+      "Q": {
+        "49993": [
+          4.0,
+          34.0,
+          3192.0,
+          1761.0
+        ],
+        "40307": [
+          -3191.0,
+          1772.0,
+          3192.0,
+          1761.0
+        ]
+      }
+    }
+  },
+  "events": [
+    {
+      "t": 1951250.102618333,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "A",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951250.758666791,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951251.417755333,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951252.06521525,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951252.7310685,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951252.731795166,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951253.029626416,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951253.031248916,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951253.317317833,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951253.319112916,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951253.597071666,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951253.602273416,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951253.878458916,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951253.880271833,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951254.161422833,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951254.16306875,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951254.453140041,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951254.454484708,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951254.737330208,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951254.738902041,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951255.00469675,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951255.007372458,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951255.289618541,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951255.292110916,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951255.564441875,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951255.567844708,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951255.858475083,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951255.860260791,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951256.152454958,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951256.154020625,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951256.4303945,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951256.432495916,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951256.721172083,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951256.723987666,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951256.989312791,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951257.000104583,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951257.281190166,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951257.283720833,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951257.576700666,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951257.581499958,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951257.869462875,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951257.873138375,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951258.145428916,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951258.148086458,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951258.425366291,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951258.427635541,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951258.7192075,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951258.721096458,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951258.995272375,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951258.997081958,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951259.272211291,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951259.275545916,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951259.558582291,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951259.560481083,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951259.844393666,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951259.847619958,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951260.14623175,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951260.152287,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951260.430010125,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951260.432313,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951260.724258458,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951260.728546041,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951261.003841333,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951261.005800666,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951261.286545666,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951261.291361083,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951261.569829541,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951261.571137958,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951261.847440791,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951261.848919375,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951262.132087083,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951262.134597125,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951262.416917875,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951262.41918275,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951262.695510333,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951262.702430333,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951262.978527916,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951262.983650875,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951263.26276,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951263.265647,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951263.542147375,
+      "_event": "binding-triggered",
+      "binding": "alt-z",
+      "mode": "main"
+    },
+    {
+      "t": 1951263.544354375,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951263.819731708,
+      "_event": "binding-triggered",
+      "binding": "alt-q",
+      "mode": "main"
+    },
+    {
+      "t": 1951263.821131041,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951264.1210555,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "5"
+    },
+    {
+      "t": 1951264.174484583,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "5",
+      "workspace": "A"
+    },
+    {
+      "t": 1951264.382685375,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "A",
+      "workspace": "Q"
+    },
+    {
+      "t": 1951264.461226416,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Q",
+      "workspace": "Z"
+    },
+    {
+      "t": 1951264.640349875,
+      "_event": "focused-workspace-changed",
+      "prevWorkspace": "Z",
+      "workspace": "A"
+    }
+  ],
+  "original_rects": {
+    "46022": [
+      4639.0,
+      2528.0,
+      1432.0,
+      2521.0
+    ],
+    "50872": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "51790": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "12476": [
+      -3191.0,
+      1730.0,
+      3192.0,
+      1761.0
+    ],
+    "43852": [
+      3204.0,
+      34.0,
+      1432.0,
+      2471.0
+    ],
+    "43854": [
+      3204.0,
+      84.0,
+      1432.0,
+      2471.0
+    ],
+    "43849": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "49993": [
+      -3191.0,
+      1772.0,
+      3192.0,
+      1761.0
+    ],
+    "40307": [
+      4.0,
+      34.0,
+      3192.0,
+      1761.0
+    ]
+  },
+  "idle": {
+    "seconds": 3.007812667172402,
+    "cpu_pct": 0.03714908884436573,
+    "wakeups_per_second": 1.3298700559567553,
+    "footprint_bytes": {
+      "n": 4,
+      "median": 25052048.0,
+      "p95": 25052048.0,
+      "p99": 25052048.0,
+      "min": 25002896.0,
+      "max": 25052048.0
+    },
+    "resident_bytes": {
+      "n": 4,
+      "median": 95715328.0,
+      "p95": 95797248.0,
+      "p99": 95797248.0,
+      "min": 95649792.0,
+      "max": 95797248.0
+    },
+    "samples": [
+      {
+        "t": 0,
+        "user_s": 0.2784085833333333,
+        "system_s": 0.09432962499999999,
+        "footprint_bytes": 25052048.0,
+        "resident_bytes": 95797248.0,
+        "wakeups": 49.0,
+        "write_bytes": 40960.0,
+        "threads": 16.0
+      },
+      {
+        "t": 1.0023271250538528,
+        "user_s": 0.27853687499999996,
+        "system_s": 0.09442041666666666,
+        "footprint_bytes": 25052048.0,
+        "resident_bytes": 95764480.0,
+        "wakeups": 50.0,
+        "write_bytes": 40960.0,
+        "threads": 16.0
+      },
+      {
+        "t": 2.005796374985948,
+        "user_s": 0.2788155833333333,
+        "system_s": 0.09488129166666666,
+        "footprint_bytes": 25052048.0,
+        "resident_bytes": 95666176.0,
+        "wakeups": 52.0,
+        "write_bytes": 40960.0,
+        "threads": 16.0
+      },
+      {
+        "t": 3.007812667172402,
+        "user_s": 0.2788894166666666,
+        "system_s": 0.09496616666666666,
+        "footprint_bytes": 25002896.0,
+        "resident_bytes": 95649792.0,
+        "wakeups": 53.0,
+        "write_bytes": 40960.0,
+        "threads": 15.0
+      }
+    ]
+  },
+  "probe_ms": {
+    "n": 100,
+    "median": 0.1411039847880602,
+    "p95": 0.20687514916062355,
+    "p99": 0.4592910408973694,
+    "min": 0.1307080965489149,
+    "max": 5.527583183720708
+  },
+  "active": {
+    "Z-Q": {
+      "seconds": 11.398652165895328,
+      "before": {
+        "user_s": 0.45334725,
+        "system_s": 0.15942987499999997,
+        "footprint_bytes": 139641744.0,
+        "resident_bytes": 94994432.0,
+        "wakeups": 102.0,
+        "write_bytes": 61440.0,
+        "threads": 15.0
+      },
+      "after": {
+        "user_s": 1.9118137916666664,
+        "system_s": 0.5284637916666666,
+        "footprint_bytes": 139985808.0,
+        "resident_bytes": 94961664.0,
+        "wakeups": 416.0,
+        "write_bytes": 163840.0,
+        "threads": 16.0
+      },
+      "cpu_ms_per_switch": 45.68751145833332
+    }
+  },
+  "restored_rects": {
+    "46022": [
+      4639.0,
+      2528.0,
+      1432.0,
+      2521.0
+    ],
+    "50872": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "51790": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "12476": [
+      -3191.0,
+      1730.0,
+      3192.0,
+      1761.0
+    ],
+    "43852": [
+      3204.0,
+      34.0,
+      1432.0,
+      2471.0
+    ],
+    "43854": [
+      3204.0,
+      84.0,
+      1432.0,
+      2471.0
+    ],
+    "43849": [
+      -3191.0,
+      1768.0,
+      3192.0,
+      1761.0
+    ],
+    "49993": [
+      -3191.0,
+      1772.0,
+      3192.0,
+      1761.0
+    ],
+    "40307": [
+      4.0,
+      34.0,
+      3192.0,
+      1761.0
+    ]
+  },
+  "restored_geometry_matches": true,
+  "restored_workspace": "A"
+}

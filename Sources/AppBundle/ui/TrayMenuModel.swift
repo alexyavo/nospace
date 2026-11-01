@@ -22,10 +22,10 @@ enum AxPermissionStatus: Equatable {
     case waitingWithPrompt
 }
 
-@MainActor func updateTrayText() {
+@MainActor func updateTrayText(refreshWorkspaceMenu: Bool = true) {
     let sortedMonitors = sortedMonitorInfos
     let focus = focus
-    TrayMenuModel.shared.trayText = (activeMode?.takeIf { $0 != mainModeId }?.first.map { "(\($0.uppercased())) " } ?? "") +
+    let trayText = (activeMode?.takeIf { $0 != mainModeId }?.first.map { "(\($0.uppercased())) " } ?? "") +
         sortedMonitors
         .map {
             let hasFullscreenWindows = $0.activeWorkspace.allLeafWindowsRecursive.contains { $0.isFullscreen }
@@ -33,13 +33,17 @@ enum AxPermissionStatus: Equatable {
             return ($0.activeWorkspace == focus.workspace && sortedMonitors.count > 1 ? "*" : "") + activeWorkspaceName
         }
         .joined(separator: " │ ")
-    TrayMenuModel.shared.workspaces = Workspace.all.compactMap { workspace in
-        let windows = workspace.allLeafWindowsRecursive.map {
-            WindowViewModel(windowId: $0.windowId, appName: $0.app.name ?? "")
+    if TrayMenuModel.shared.trayText != trayText { TrayMenuModel.shared.trayText = trayText }
+    if refreshWorkspaceMenu {
+        let workspaces: [WorkspaceViewModel] = Workspace.all.compactMap { workspace in
+            let windows = workspace.allLeafWindowsRecursive.map {
+                WindowViewModel(windowId: $0.windowId, appName: $0.app.name ?? "")
+            }
+            let isFocused = focus.workspace == workspace
+            if windows.isEmpty && !isFocused && !config.showEmptyWorkspacesInMenu { return nil }
+            return WorkspaceViewModel(name: workspace.name, isFocused: isFocused, windows: windows)
         }
-        let isFocused = focus.workspace == workspace
-        if windows.isEmpty && !isFocused && !config.showEmptyWorkspacesInMenu { return nil }
-        return WorkspaceViewModel(name: workspace.name, isFocused: isFocused, windows: windows)
+        if TrayMenuModel.shared.workspaces != workspaces { TrayMenuModel.shared.workspaces = workspaces }
     }
     scheduleMenuWindowTitlesRefresh()
     var items = sortedMonitors.map {
@@ -57,7 +61,7 @@ enum AxPermissionStatus: Equatable {
     if let mode {
         items.insert(mode, at: 0)
     }
-    TrayMenuModel.shared.trayItems = items
+    if TrayMenuModel.shared.trayItems != items { TrayMenuModel.shared.trayItems = items }
 }
 
 struct WorkspaceViewModel: Hashable {

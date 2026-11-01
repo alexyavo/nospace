@@ -1,0 +1,43 @@
+{
+  "date": "2026-11-01",
+  "hardware": "Apple M3 Pro",
+  "ram_GiB": 36,
+  "macos": "27.0.1 (26A434)",
+  "installed_reported_version": "0.21.3 d428bc8297864bd00b57e17c51eb4c6531ec0857",
+  "checkout_commit": "88a196c2",
+  "monitors": [
+    {
+      "name": "DELL U2723QE",
+      "points": [
+        3200,
+        1800
+      ],
+      "maximum_refresh_Hz": 60
+    },
+    {
+      "name": "DELL U2515H",
+      "points": [
+        1440,
+        2560
+      ],
+      "maximum_refresh_Hz": 60
+    },
+    {
+      "name": "Built-in Retina Display",
+      "points": [
+        1728,
+        1117
+      ],
+      "maximum_refresh_Hz": 120
+    }
+  ],
+  "managed_windows": 9,
+  "workspaces": 16,
+  "measurement": "Synthetic Option-key press to WindowServer bounds for all incoming and outgoing windows; native display scanout not measured",
+  "cpu_calibration": {
+    "process_time_s": 0.200011,
+    "proc_pid_rusage_converted_s": 0.20000920833333333
+  },
+  "config_sha256": "c78bd0d1422030deccf0bf547ce7043b884b5a37ec84206237b29c577fb173c9",
+  "source_note": "Installed app was not rebuilt or replaced. Its reported commit differs from checkout HEAD. A build may include uncommitted changes; reported commit is not proof of exact source content."
+}

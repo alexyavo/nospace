@@ -59,7 +59,10 @@ enum GlobalObserver {
         }
         // The menu bar menu is the only menu. Show up-to-date window titles in it
         NotificationCenter.default.addObserver(forName: NSMenu.didBeginTrackingNotification, object: nil, queue: .main) { _ in
-            MainActor.checkIsolated { scheduleMenuWindowTitlesRefresh(after: .zero) }
+            MainActor.checkIsolated {
+                updateTrayText()
+                scheduleMenuWindowTitlesRefresh(after: .zero)
+            }
         }
 
         NSEvent.addGlobalMonitorForEvents(matching: .leftMouseUp) { _ in

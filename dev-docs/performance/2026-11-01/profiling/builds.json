@@ -1,0 +1,23 @@
+{
+  "base_commit": "88a196c2f770f39d0b087c2a68e4898827cbf58f",
+  "baseline_production_sha256": "cbbe4a4a46f2b1d05702335f5f031ab26e9f38c612b68f6be7a862165a4ddeec",
+  "candidate_production_sha256": "bfe59fa4927b4d2ef68cffa93ba184fce74e87126304dde7d2a38609de0bc885",
+  "candidate_profile_test_enabled_sha256": "79c63a30eb9c43dd385d03cd5743718739be39064db2223d2e6c25fbe55d0568",
+  "candidate_sources_sha256": "92e80b3ce012da988bcad5b46e773c1786a7cc3ecd93af519287902f2544309a",
+  "production_build_command": "DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift build -c release --product AeroSpaceApp --disable-sandbox",
+  "tests": "439 Release tests passed; changed Swift files passed SwiftFormat/SwiftLint; Python scripts compile",
+  "installed_app_replaced": false,
+  "final_baseline_runs": [
+    "production-baseline",
+    "production-baseline-compact",
+    "production-baseline-spread",
+    "production-baseline-after"
+  ],
+  "final_candidate_runs": [
+    "production-candidate",
+    "production-candidate-compact",
+    "production-candidate-spread",
+    "production-candidate-after",
+    "production-empty-256"
+  ]
+}

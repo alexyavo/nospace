@@ -129,6 +129,8 @@ final class MacApp: AbstractApp {
 
     @MainActor func nativeFocus(_ windowId: UInt32) {
         if serverArgs.isReadOnly { return }
+        let signpostId = signposter.makeSignpostID()
+        signposter.emitEvent("nativeFocusQueued", id: signpostId, "window: \(windowId)")
         MacApp.focusJob?.cancel()
         // Performance optimization. If possible avoid doing AX requests
         // (important for apps which are slow at responding even such basic AX requests. E.g. Godot)
@@ -136,9 +138,13 @@ final class MacApp: AbstractApp {
         if (!NSScreen.screensHaveSeparateSpaces || monitorInfos.count == 1) &&
             (lastNativeFocusedWindowId == windowId || windowsCount == 1)
         {
+            let state = signposter.beginInterval("nativeFocus", id: signpostId, "window: \(windowId)")
+            defer { signposter.endInterval("nativeFocus", state) }
             nsApp.activate(options: .activateIgnoringOtherApps)
         } else {
             MacApp.focusJob = withWindowAsync(windowId, .cancellable) { [nsApp] window, job in
+                let state = signposter.beginInterval("nativeFocus", id: signpostId, "window: \(windowId)")
+                defer { signposter.endInterval("nativeFocus", state) }
                 // Raise firstly to make sure that by the time we activate the app, the window would be already on top
                 window.set(Ax.isMainAttr, true)
                 AXUIElementPerformAction(window, kAXRaiseAction as CFString)
@@ -148,8 +154,12 @@ final class MacApp: AbstractApp {
     }
 
     func setAxFrame(_ windowId: UInt32, _ topLeft: CGPoint?, _ size: CGSize?) {
+        let signpostId = signposter.makeSignpostID()
+        signposter.emitEvent("frameQueued", id: signpostId, "window: \(windowId)")
         setFrameJobs.removeValue(forKey: windowId)?.cancel()
         setFrameJobs[windowId] = withWindowAsync(windowId, .cancellable) { [axApp] window, job in
+            let state = signposter.beginInterval("applyFrame", id: signpostId, "window: \(windowId)")
+            defer { signposter.endInterval("applyFrame", state) }
             try disableAnimations(app: axApp.threadGuarded, job) {
                 try setFrame(window, topLeft, size, job)
             }
@@ -169,6 +179,12 @@ final class MacApp: AbstractApp {
             case true: return
             case false: semaphore.wait()
         }
+    }
+
+    /// A barrier behind the frame/focus commands already queued on this app's AX thread.
+    /// Reconciliation must not overtake a workspace switch while its writes are in flight.
+    func awaitPendingCommands() async throws {
+        try await thread?.runInLoop(.cancellable) { _ in }
     }
 
     func getAxWindowsCount(_ cm: CancellationMode) async throws -> Int? {

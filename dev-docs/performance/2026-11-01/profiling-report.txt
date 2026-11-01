@@ -1,0 +1,251 @@
+NoSpace profiling results and next performance work — 2026-11-01
+
+Result
+
+Direct workspace selection is substantially faster after the changes in this
+working tree. Adding 256 empty workspaces did not materially increase latency.
+Strict independence from hidden windows has NOT been achieved. A control with
+NoSpace suspended shows that offscreen-parked windows themselves add app/OS-side
+latency. Native application hiding recovered much of that cost while retaining
+the same windows. Meeting the hidden-window requirement needs visibility-backend
+work as well as incremental background reconciliation.
+
+The installed /Applications/nospace.app was restored, not replaced. The candidate
+was tested temporarily. There are no remaining fixture windows or test workspaces
+in the installed manager. All original windows remain; cleanup also observed a new
+user Chrome window, which was preserved. Table counts are recorded at stage start.
+Production and test-enabled binaries are identified in profiling/builds.json;
+raw measurements and summaries are in profiling/.
+Some inner-stage restored_geometry_matches flags are false before the controller
+reapplies the installed manager's layouts. The final production *.restoration.json
+files and cleanup-verification.json confirm successful controller-level restoration.
+
+Final comparable Release measurements
+
+Same M3 Pro machine, three displays, existing user configuration, 9 real windows.
+Each row has 40 timed switches. The same-app pair is WezTerm Z <-> Q on the 60 Hz
+main monitor. Both baseline and final candidate use the standalone production
+Swift build command, with no compiler or Instruments running during these trials.
+The same final controller, focus probe, keyboard calibration and visible secondary
+workspace were used for both builds. Normal controls bracket the hidden-window
+experiment. "Unmodified" means clean repository HEAD 88a196c2, not the older
+installed application. Earlier exploratory baseline-v2 runs used a different
+secondary workspace/controller and are retained as raw data, not used in this table.
+
+Condition                       Geometry median/p95    Focus confirmed median/p95
+                                milliseconds           milliseconds
+Unmodified, 9 windows / 16 WS       61.5 / 89.6             70.5 / 117.1
+Unmodified, cleanup control        55.6 / 103.2            65.8 / 119.2
+Unmodified, +32 windows / +1 WS     87.1 / 114.3            93.3 / 127.5
+Unmodified, +32 windows / +32 WS    87.8 / 117.6            92.4 / 136.8
+Candidate, 9 windows / 16 WS        29.8 / 43.6             33.5 / 48.1
+Candidate, cleanup control         31.8 / 49.1             32.3 / 49.5
+Candidate, +32 windows / +1 WS      42.2 / 68.5             44.0 / 82.6
+Candidate, +32 windows / +32 WS     48.7 / 72.4             49.8 / 81.4
+Candidate, +256 empty WS            32.3 / 46.4             33.7 / 46.6
+
+The empty-workspace case has 272 workspaces and still only 9 windows. The added
+hidden-window cases have 41 windows, in 17 or 48 total workspaces respectively.
+Normal geometry latency fell about 43–51%; hidden-window cases fell about 45–52%.
+These are descriptive run comparisons, not claims about every app or machine.
+
+Cross-app Cursor W <-> Slack 2, candidate: geometry 27.1 ms median / 49.5 ms p95;
+native focus confirmed 30.9 ms median / 78.4 ms p95. All 40 trials completed and
+focused the expected window. Geometry alone understates this cross-app upper tail.
+Matched cross-app baseline: geometry 52.4 / 80.0 ms; focus confirmed 62.3 / 100.0
+ms. Candidate medians are approximately half the baseline for this pair too.
+
+NoSpace CPU time per switch, including work during the quiet interval:
+- Normal: baseline 58.2–60.5 ms; candidate 42.8–43.0 ms, about 26–29% lower.
+- +32 hidden windows: baseline 72.8–73.0 ms; candidate 51.9–52.1 ms, about 29% lower.
+- +256 empty workspaces: candidate 47.6 ms. Background maintenance still scales
+  with model size even though measured switching latency stayed essentially flat.
+CPU time is summed across threads; it is not wall-clock switch latency.
+
+Memory/idle overhead from the original installed-app experiment
+
+The original measurements remain in report.txt and scaling.json:
+- Idle footprint roughly 37–39 MiB, RSS about 59 MiB.
+- Idle CPU roughly 0.009–0.03% of one core.
+- Added managed windows: roughly 18–21 KiB/window of NoSpace footprint.
+- Additional populated workspaces: roughly 12.4 KiB/workspace in the measured
+  32-window compact-versus-spread comparison.
+- Activity increased the installed process's footprint to roughly 146–158 MiB.
+
+These are observed marginal working-set costs, not exact allocation constants.
+They exclude managed apps and WindowServer. App/window contents can impose much
+larger costs outside NoSpace; the controls below demonstrate latency consequences.
+
+Control: how much remains without NoSpace executing?
+
+The candidate was SIGSTOP'ed only during timed direct-AX trials. A small external
+probe moved the same two already-sized WezTerm windows and requested native focus.
+There was no NoSpace code execution, menu update, hidden-workspace traversal or
+keyboard dispatch in these trials. Reported NoSpace CPU per trial was zero.
+This is a useful control, not a physical latency minimum or a substitute for the
+shortcut benchmark. Per-run medians cannot simply be subtracted to attribute time.
+
+Condition                          Geometry median/p95, ms   n
+9 windows, no fixture                    21.3 / 41.2         30
++32 fixture windows, parked together     32.9 / 64.9         30
+Same windows, parked in 32 workspaces     32.0 / 60.6         30
+Same windows, fixture natively hidden     24.8 / 32.1         30
+Fixture closed, cleanup control          20.7 / 28.3         30
+
+An independent direct-AX run measured 20.9/22.3 ms normal control medians and
+31.4/39.3 ms with the extra parked windows. The offscreen-window penalty persisted
+without the manager running. Native hiding removed most of it in the second run.
+This supports a visibility/OS-side explanation for part of the remaining penalty;
+WindowServer internals were not profiled, so it does not isolate a specific
+compositor routine or rule out effects inside the managed application's AX server.
+
+A separate candidate control suspended the hidden fixture app while normal
+shortcuts ran. All 40 switches still completed (48.9 ms geometry median, 77.9 ms
+p95). This rules out a mandatory wait for that unrelated hidden app in the urgent
+switch path. It does not test hidden windows sharing the destination app's AX thread.
+
+What Instruments showed
+
+The installed-app recording contained 40 timed shortcuts plus setup/restoration:
+55 light sessions, 160 full refresh sessions, 4,143 AX attribute reads, 1,372 AX
+writes, and 2,088 window-ID lookups. About 85% of sampled CPU weight was on the
+main thread; about 32% had menu/SwiftUI rendering stacks. This recording is not
+used as an unprofiled before/after latency result. Stack sampling with `sample`
+distorted timing much more, so its timing results were discarded.
+
+The improved candidate's Instruments recording used a test-enabled Release build;
+the final latency table above uses the separately rebuilt production executable.
+For its 40 timed hotkey sessions:
+- Light session duration: 16.3 ms median / 28.2 ms p95.
+- Layout phase: 2.39 ms median / 6.26 ms p95.
+- Waiting for the affected apps' queued commands: 8.64 ms median / 22.50 ms p95.
+- Native focus execution: 6.88 ms median / 16.57 ms p95.
+The last two intervals overlap; they must not be added together.
+Across recorded focus requests, queue wait was 0.37 ms median / 1.76 ms p95.
+
+441 AX reads/writes began on WezTerm's worker during those hotkey intervals, plus
+3 on Waterfox from overlapping prior background work. Cancellation does not
+preempt an AX call that is already executing. The broader candidate recording had
+74 full refreshes and 702 frame applications, including setup and maintenance;
+this is not an isolated per-shortcut count.
+
+Candidate CPU attribution still showed roughly 35% menu/SwiftUI rendering and
+21% app enumeration / Launch Services. These are sampled CPU stack shares, not
+percentages of end-to-end latency. They identify remaining avoidable CPU work.
+
+Changes implemented and validated
+
+1. Single direct workspace selections, cycle-windows selections, and workspace
+   back-and-forth use a scope containing the previously/currently focused
+   workspace and visibility changes on affected monitors. They no longer perform
+   the global hidden-workspace layout pass or global normalization synchronously.
+   Unchanged workspaces on other monitors are excluded too.
+2. Callback commands that may mutate other trees invalidate the scope and retain
+   full reconciliation. Compound/relative commands retain the conservative path.
+   Command behavior and focus callbacks remain available.
+3. AX notifications cannot start a new competing full refresh while a light
+   session is arranging windows. Frame/focus commands for affected apps are queued
+   first; a worker barrier drains them before maintenance starts. The barrier
+   confirms execution, not successful AX writes; full reconciliation still retries.
+4. Display-setup memory updates only the changed workspace during selection;
+   topology changes still take a complete snapshot.
+5. Equal tray data is not republished. The rendered label is equatable so title
+   and menu-row changes do not recreate its image. The global menu index is deferred
+   to reconciliation and refreshed when the menu opens.
+6. Added unique session/queue signposts and safe public attribute/event metadata.
+   Window titles, command arguments and attribute values are not logged publicly.
+
+Validation: 439 Release tests pass, including new hidden-workspace exclusion,
+unchanged-monitor exclusion, empty-workspace transfer, callback fallback, command
+eligibility and menu-publication tests. Changed Swift files pass SwiftFormat and
+SwiftLint; Python measurement scripts compile. The standalone production product
+builds successfully. Final live production runs completed every trial with the
+expected geometry and native focused window, then verified desktop restoration.
+
+PR preparation repeated SwiftFormat/SwiftLint for all 14 changed/new production
+and test Swift files, compiled the Python scripts, and checked the patch for
+whitespace errors. The repository-wide ./test.sh wrapper was attempted but exits
+in setup because swiftly is not installed. Its packaging/generation/periphery
+pipeline was not completed; the successful Release tests and standalone product
+build above used Xcode's Swift toolchain directly.
+
+Remaining work, in priority order
+
+P0 — A visibility backend that makes inactive windows truly hidden.
+Prototype native app hiding when ALL of an app's managed windows are inactive.
+Track NoSpace-owned hiding separately from the user's native Hide state and restore
+it on activation/exit. Never hide an app that still has a visible managed window.
+Apps with windows split between visible and hidden workspaces need a per-window or
+native group mechanism; app-level hiding alone cannot satisfy the full requirement.
+Evaluate that mechanism before changing default behavior, including multi-monitor,
+mixed-app, floating, popup, fullscreen, app-crash and restart restoration cases.
+
+P1 — Incremental background reconciliation and bounded AX work.
+Maintain dirty windows/workspaces from lifecycle and external-geometry events.
+Avoid rediscovering every app and rewriting every hidden frame after each switch.
+Cache an applied frame only after confirmed success, invalidate it on external
+changes and monitor/config changes, and preserve cancellation/retry generations.
+Do not treat isHiddenInCorner or "request enqueued" as proof that hiding succeeded.
+Coalesce self-generated notifications by matching acknowledged effects, with full
+recovery scans as a fallback. Prioritize foreground jobs on each AX worker and
+break background work into small cancellable units. Test many hidden windows in
+the SAME app as the destination; current fixture tests use an unrelated app.
+
+Also split native focus instrumentation into raise and activation phases before
+optimizing those calls; together they consume a substantial part of a normal
+switch. Validate any redundant-activation or unchanged-size optimization against
+actual native focus and the existing multi-monitor/size-position-size workarounds.
+
+P2 — Reduce remaining main-thread rendering and discovery work.
+Cache label images by their immutable visible presentation with a bounded cache.
+Keep global menu rows/title reads off the switching path, preferably refreshing
+titles on demand. Use app lifecycle notifications and cached app metadata to avoid
+repeated Launch Services queries. Keep persistence work out of latency-sensitive
+periods. Profile after each change; avoid fixed delays that only help one benchmark
+cadence while moving maintenance into the next keypress.
+
+Performance acceptance for the next stage
+
+- No deliberate synchronous traversal/AX access to unrelated hidden workspaces
+  for an ordinary direct shortcut; counters should demonstrate this invariant.
+- Compare 0/32/128 hidden windows and 16/48/272+ workspaces with the same visible
+  pair. Include split-workspace windows within one app and unresponsive hidden apps.
+- Repeat isolated presses, rapid bursts, and several inter-key intervals. A single
+  favorable cadence is insufficient evidence of independence.
+- Aim for overhead close to the direct-AX control; a useful next target on this
+  machine is <=5 ms median incremental software overhead and <=5 ms median/p95
+  drift as unrelated hidden state grows. These are targets, not achieved guarantees.
+- Preserve exact focus, window geometry, MRU behavior, callback semantics and
+  monitor assignment. Exercise rapid interruption, close-during-switch and errors.
+
+Limits and reproducibility
+
+Timing begins immediately before synthetic CGEventPost, not at a physical key
+contact. Geometry completion uses WindowServer bounds for all incoming/outgoing
+windows, matched within one point to calibrated layouts. The probe records lower
+bounds and polling gaps. Native focus is confirmed after geometry; its timestamp
+is an upper bound, not the instant focus first changed. No photons/scanout are
+measured. Display timing and third-party app responsiveness remain relevant.
+
+The installed manager was retained suspended for restoration; AX subscriptions
+remain registered while a process is suspended. This is not identical to running
+with that observer process absent. Final baseline/candidate runs use the same
+arrangement, and direct controls compare window visibility within that arrangement.
+
+Native focus verification uses the synchronous foreground PID plus that app's
+AXFocusedWindow ID. The earlier system-wide AX lookup returned no focused app for
+Electron apps on this machine; the corrected probe passed final cross-app trials.
+Its earlier same-app WezTerm confirmations were valid. Both final production
+baseline and candidate calibration use the same keyboard route as timed trials
+and allow settled, warmed geometry before timing.
+
+All fixtures belonged to one disposable AppKit app. More windows/apps and varying
+app responsiveness can change the result. Forty samples per case support medians
+and descriptive p95s, not robust p99/SLA claims. Direct-AX controls bypass some
+compatibility work and keyboard dispatch and are labeled separately.
+
+Use script/perf/README.txt for commands and script/perf/summarize_runs.py to rebuild
+profiling/summary.json from the retained raw files. Large Instruments bundles and
+raw XML remain under /tmp/nospace-perf/profiling because they can contain private
+process environments. The older improvement-plan.txt is the pre-profiling proposal;
+the priorities and measured limits in this report supersede it.

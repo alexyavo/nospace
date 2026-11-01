@@ -4,19 +4,31 @@ import Common
 @MainActor
 private var activeRefreshTask: Task<(), any Error>? = nil
 
+@MainActor private var lightSessionsInProgress = 0
+@MainActor private var pendingRefresh: (RefreshSessionEvent, Bool)? = nil
+
 @MainActor
 func scheduleCancellableCompleteRefreshSession(
     _ event: RefreshSessionEvent,
     optimisticallyPreLayoutWorkspaces: Bool = false,
 ) {
     activeRefreshTask?.cancel()
+    activeRefreshTask = nil
+    // AX notifications from our own frame writes must not start a competing refresh
+    // while a command is still arranging its destination and queuing native focus.
+    if lightSessionsInProgress > 0 {
+        pendingRefresh = (event, optimisticallyPreLayoutWorkspaces || pendingRefresh?.1 == true)
+        return
+    }
     activeRefreshTask = Task.startUnstructured { @MainActor in
         try checkCancellation()
-        await runHeavyCompleteRefreshSession(
-            event,
-            assumeCancellable: true,
-            optimisticallyPreLayoutWorkspaces: optimisticallyPreLayoutWorkspaces,
-        )
+        await $workspaceSwitchScope.withValue(nil) {
+            await runHeavyCompleteRefreshSession(
+                event,
+                assumeCancellable: true,
+                optimisticallyPreLayoutWorkspaces: optimisticallyPreLayoutWorkspaces,
+            )
+        }
     }
 }
 
@@ -27,7 +39,7 @@ func runHeavyCompleteRefreshSession(
     layoutWorkspaces shouldLayoutWorkspaces: Bool = true,
     optimisticallyPreLayoutWorkspaces: Bool = false,
 ) async {
-    let state = signposter.beginInterval(#function, "event: \(event) axTaskLocalAppThreadToken: \(axTaskLocalAppThreadToken?.idForDebug)")
+    let state = signposter.beginInterval(#function, id: signposter.makeSignpostID(), "event: \(event.profilingName, privacy: .public)")
     defer { signposter.endInterval(#function, state) }
     if !TrayMenuModel.shared.isEnabled { return }
     let res = await Result {
@@ -60,33 +72,60 @@ func runHeavyCompleteRefreshSession(
 func runLightSession<T>(
     _ event: RefreshSessionEvent,
     _: RunSessionGuard,
+    workspaceSwitch: Bool = false,
     body: @MainActor () async throws -> T,
 ) async throws -> T {
-    let state = signposter.beginInterval(#function, "event: \(event) axTaskLocalAppThreadToken: \(axTaskLocalAppThreadToken?.idForDebug)")
+    let state = signposter.beginInterval(#function, id: signposter.makeSignpostID(), "event: \(event.profilingName, privacy: .public) workspaceSwitch: \(workspaceSwitch)")
     defer { signposter.endInterval(#function, state) }
     activeRefreshTask?.cancel() // Give priority to runSession
     activeRefreshTask = nil
-    return try await $refreshSessionEvent.withValue(event) {
-        let nativeFocused = try await getNativeFocusedWindow(.cancellable)
-        if let nativeFocused { try await debugWindowsIfRecording(nativeFocused, .cancellable) }
-        updateFocusCache(nativeFocused)
-        let focusBefore = focus.windowOrNil
-
-        await refreshModel_nonCancellable()
-        let result = try await body()
-        await refreshModel_nonCancellable()
-
-        let focusAfter = focus.windowOrNil
-
-        updateTrayText()
-        SecureInputPanel.shared.refresh()
-        if !event.isFocusFollowsMouse { try await layoutWorkspaces() }
-        if focusBefore != focusAfter {
-            focusAfter?.nativeFocus() // syncFocusToMacOs
+    lightSessionsInProgress += 1
+    defer {
+        lightSessionsInProgress -= 1
+        if lightSessionsInProgress == 0, let (event, optimistic) = pendingRefresh {
+            pendingRefresh = nil
+            scheduleCancellableCompleteRefreshSession(event, optimisticallyPreLayoutWorkspaces: optimistic)
         }
-        if !event.isFocusFollowsMouse { scheduleCancellableCompleteRefreshSession(event) }
-        schedulePersistState()
-        return result
+    }
+    return try await $workspaceSwitchScope.withValue(workspaceSwitch ? WorkspaceSwitchScope() : nil) {
+        try await $refreshSessionEvent.withValue(event) {
+            let nativeFocused = try await getNativeFocusedWindow(.cancellable)
+            if let nativeFocused { try await debugWindowsIfRecording(nativeFocused, .cancellable) }
+            updateFocusCache(nativeFocused)
+            let focusBefore = focus.windowOrNil
+
+            await refreshModel_nonCancellable()
+            let result = try await body()
+            await refreshModel_nonCancellable()
+
+            let focusAfter = focus.windowOrNil
+
+            if !event.isFocusFollowsMouse {
+                let scope = workspaceSwitchScope
+                let affected = scope?.requiresFullRefresh == false ? scope?.affectedWorkspaces : nil
+                let layoutState = signposter.beginInterval("commandLayout", id: signposter.makeSignpostID(), "incremental: \(affected != nil)")
+                defer { signposter.endInterval("commandLayout", layoutState) }
+                try await layoutWorkspaces(affected: affected)
+            }
+            if focusBefore != focusAfter {
+                focusAfter?.nativeFocus() // syncFocusToMacOs
+            }
+            if let scope = workspaceSwitchScope, !scope.requiresFullRefresh {
+                let apps = Set(scope.affectedWorkspaces.flatMap(\.allLeafWindowsRecursive).compactMap { ($0 as? MacWindow)?.macApp })
+                let state = signposter.beginInterval("switchCommandsApplied", id: signposter.makeSignpostID())
+                defer { signposter.endInterval("switchCommandsApplied", state) }
+                try await withThrowingTaskGroup(of: Void.self) { group in
+                    for app in apps { group.addTask { @Sendable @MainActor in try await app.awaitPendingCommands() } }
+                    try await group.waitForAll()
+                }
+            }
+            // The full menu index includes every hidden window. Rebuild it in reconciliation.
+            updateTrayText(refreshWorkspaceMenu: workspaceSwitchScope?.requiresFullRefresh != false)
+            SecureInputPanel.shared.refresh()
+            if !event.isFocusFollowsMouse { scheduleCancellableCompleteRefreshSession(event) }
+            schedulePersistState()
+            return result
+        }
     }
 }
 
@@ -112,7 +151,15 @@ struct RunSessionGuard: Sendable {
 
 @MainActor
 func refreshModel_nonCancellable() async {
-    if refreshSessionEvent?.isFocusFollowsMouse == true {
+    if let scope = workspaceSwitchScope, !scope.requiresFullRefresh {
+        await checkOnFocusChangedCallbacks_nonCancellable()
+        if scope.requiresFullRefresh {
+            Workspace.garbageCollectUnusedWorkspaces()
+            normalizeContainers()
+        } else {
+            for workspace in scope.affectedWorkspaces { workspace.normalizeContainers() }
+        }
+    } else if refreshSessionEvent?.isFocusFollowsMouse == true {
         await checkOnFocusChangedCallbacks_nonCancellable()
     } else {
         Workspace.garbageCollectUnusedWorkspaces()
@@ -160,7 +207,7 @@ enum OptimalHideCorner {
 }
 
 @MainActor
-private func layoutWorkspaces() async throws {
+private func layoutWorkspaces(affected: Set<Workspace>? = nil) async throws {
     if !TrayMenuModel.shared.isEnabled {
         for workspace in Workspace.all {
             workspace.allLeafWindowsRecursive.forEach { ($0 as! MacWindow).unhideFromCorner() } // todo as!
@@ -197,11 +244,13 @@ private func layoutWorkspaces() async throws {
     // to reduce flicker, first unhide visible workspaces, then hide invisible ones
     for monitor in monitors {
         let workspace = monitor.activeWorkspace
+        if let affected, !affected.contains(workspace) { continue }
         workspace.fitLayoutOrientation(to: monitor)
         workspace.allLeafWindowsRecursive.forEach { ($0 as! MacWindow).unhideFromCorner() } // todo as!
         try await workspace.layoutWorkspace()
     }
-    for workspace in Workspace.all where !workspace.isVisible {
+    let hiddenCandidates = affected.map(Array.init) ?? Workspace.all
+    for workspace in hiddenCandidates where !workspace.isVisible {
         let corner = monitorToOptimalHideCorner[workspace.workspaceMonitor.uuid] ?? .bottomRightCorner
         for window in workspace.allLeafWindowsRecursive {
             try await (window as! MacWindow).hideInCorner(corner) // todo as!

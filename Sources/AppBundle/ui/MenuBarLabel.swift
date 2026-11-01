@@ -7,6 +7,19 @@ struct MenuBarLabel: View {
     @Environment(\.colorScheme) var menuColorScheme: ColorScheme
     @EnvironmentObject var viewModel: TrayMenuModel
 
+    var body: some View {
+        RenderedMenuBarLabel(menuColorScheme: menuColorScheme, trayText: viewModel.trayText, trayItems: viewModel.trayItems)
+            .equatable()
+    }
+}
+
+/// Changes to cached window titles and menu rows don't invalidate the label image.
+@MainActor
+private struct RenderedMenuBarLabel: View, Equatable {
+    let menuColorScheme: ColorScheme
+    let trayText: String
+    let trayItems: [TrayItem]
+
     let hStackSpacing = CGFloat(6)
     let itemSize = CGFloat(40)
     let itemBorderSize = CGFloat(3)
@@ -21,13 +34,13 @@ struct MenuBarLabel: View {
             let renderer = ImageRenderer(content: menuBarContent)
             switch renderer.cgImage {
                 // Using scale: 1 results in a blurry image for unknown reasons
-                case let cgImage?: Image(cgImage, scale: 2, label: Text(viewModel.trayText))
+                case let cgImage?: Image(cgImage, scale: 2, label: Text(trayText))
 
                 // In case image can't be rendered fallback to plain text
-                case nil: Text(viewModel.trayText)
+                case nil: Text(trayText)
             }
         } else { // macOS 13 and lower
-            Text(viewModel.trayText)
+            Text(trayText)
         }
     }
 
@@ -38,7 +51,7 @@ struct MenuBarLabel: View {
     }
 
     private var squares: some View {
-        ForEach(viewModel.trayItems, id: \.id) { item in
+        ForEach(trayItems, id: \.id) { item in
             itemView(for: item)
             if item.type == .mode {
                 modeSeparator(with: .monospaced)
