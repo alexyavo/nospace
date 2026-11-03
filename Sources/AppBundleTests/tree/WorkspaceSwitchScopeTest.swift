@@ -69,6 +69,21 @@ final class WorkspaceSwitchScopeTest: XCTestCase {
         }
     }
 
+    func testOnlyCommandsThatCantMutateTreesKeepTheScope() {
+        for command in ["workspace A", "workspace next", "workspace-back-and-forth", "move-mouse monitor-lazy-center", "exec-and-forget true"] {
+            let scope = WorkspaceSwitchScope()
+            scope.willRun(parseCommand(command).cmdOrDie.flatten()[0])
+            XCTAssertFalse(scope.requiresFullRefresh, command)
+            XCTAssertNil(scope.invalidatedBy, command)
+        }
+        for command in ["move-node-to-workspace A", "layout floating", "close", "move left", "reload-config", "enable off", "resize smart +50"] {
+            let scope = WorkspaceSwitchScope()
+            scope.willRun(parseCommand(command).cmdOrDie.flatten()[0])
+            XCTAssertTrue(scope.requiresFullRefresh, command)
+            XCTAssertNotNil(scope.invalidatedBy, command)
+        }
+    }
+
     func testUnchangedWorkspaceOnAnotherMonitorIsNotLaidOut() async {
         let left = testMonitor("left", x: 0, isMain: true)
         let right = testMonitor("right", x: 1920)

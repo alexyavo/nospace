@@ -1,9 +1,19 @@
 @testable import AppBundle
 import AppKit
 
+/// What a real window would have sent to the Accessibility API
+enum TestAxWrite: Equatable {
+    case frame(topLeft: CGPoint?, size: CGSize?)
+    case hideInCorner
+    case unhideFromCorner
+}
+
 final class TestWindow: Window, CustomStringConvertible {
     private var _rect: Rect?
     var isMacosFullscreenForTest = false
+    /// Every AX write the window would have made, in order
+    var axWrites: [TestAxWrite] = []
+    var isHiddenInCornerForTest = false
 
     @MainActor
     private init(_ id: UInt32, _ parent: NonLeafTreeNodeObject, _ adaptiveWeight: CGFloat, _ rect: Rect?) {
@@ -42,4 +52,21 @@ final class TestWindow: Window, CustomStringConvertible {
     }
 
     override func isMacosFullscreen(_ cm: CancellationMode) async throws -> Bool { isMacosFullscreenForTest }
+
+    override func setAxFrame(_ topLeft: CGPoint?, _ size: CGSize?) {
+        axWrites.append(.frame(topLeft: topLeft, size: size))
+    }
+
+    override var isHiddenInCorner: Bool { isHiddenInCornerForTest }
+
+    @MainActor override func hideInCorner(_ corner: OptimalHideCorner) async throws {
+        isHiddenInCornerForTest = true
+        axWrites.append(.hideInCorner)
+    }
+
+    @MainActor override func unhideFromCorner() {
+        guard isHiddenInCornerForTest else { return }
+        isHiddenInCornerForTest = false
+        axWrites.append(.unhideFromCorner)
+    }
 }

@@ -1,12 +1,15 @@
 import Common
 
 /// A direct workspace selection changes visibility and focus, not arbitrary hidden trees.
-/// Callbacks can invalidate this assumption; those commands retain the full refresh path.
+/// Callbacks can invalidate this assumption (see ``Command/canMutateTreeBeyondFocus``). The session then takes
+/// the full refresh path, and the signpost names the command that caused it.
 @MainActor
 final class WorkspaceSwitchScope {
     private let previouslyVisible: [MonitorUuid: Workspace]
     private let previouslyFocused: Workspace
-    var requiresFullRefresh = false
+    private(set) var requiresFullRefresh = false
+    /// The name of the command that invalidated the scope. Never its arguments
+    private(set) var invalidatedBy: String? = nil
 
     init() {
         previouslyVisible = Dictionary(uniqueKeysWithValues: monitorInfos.map { ($0.uuid, $0.activeWorkspace) })
@@ -26,9 +29,14 @@ final class WorkspaceSwitchScope {
     }
 
     func willRun(_ command: any Command) {
-        if !command.isDirectWorkspaceSelection && !(command is MoveMouseCommand) {
-            requiresFullRefresh = true
-        }
+        if command.canMutateTreeBeyondFocus { invalidate(by: String(describing: command.info.kind)) }
+    }
+
+    private func invalidate(by commandName: String) {
+        if requiresFullRefresh { return }
+        requiresFullRefresh = true
+        invalidatedBy = commandName
+        signposter.emitEvent("workspaceSwitchScopeInvalidated", "command: \(commandName, privacy: .public)")
     }
 }
 
