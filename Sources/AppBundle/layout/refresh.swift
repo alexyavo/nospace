@@ -7,6 +7,14 @@ private var activeRefreshTask: Task<(), any Error>? = nil
 @MainActor private var lightSessionsInProgress = 0
 @MainActor private var pendingRefresh: (RefreshSessionEvent, Bool)? = nil
 
+/// Unit tests can't reconcile against the real system. They observe what would have been scheduled instead
+@MainActor var scheduledRefreshesForTests: [(event: RefreshSessionEvent, optimisticallyPreLayoutWorkspaces: Bool)] = []
+
+/// Frame and focus commands of a switch are queued on the affected apps' AX threads. Reconciliation waits for them
+/// (see ``MacApp/awaitPendingCommands(timeout:)``), but never longer than this: an app that doesn't answer AX
+/// requests must not stall the session, the tray, or the deferred reconciliation of every other app
+let workspaceSwitchBarrierTimeout: Duration = .milliseconds(100)
+
 @MainActor
 func scheduleCancellableCompleteRefreshSession(
     _ event: RefreshSessionEvent,
@@ -18,6 +26,10 @@ func scheduleCancellableCompleteRefreshSession(
     // while a command is still arranging its destination and queuing native focus.
     if lightSessionsInProgress > 0 {
         pendingRefresh = (event, optimisticallyPreLayoutWorkspaces || pendingRefresh?.1 == true)
+        return
+    }
+    if isUnitTest {
+        scheduledRefreshesForTests.append((event, optimisticallyPreLayoutWorkspaces))
         return
     }
     activeRefreshTask = Task.startUnstructured { @MainActor in
@@ -103,7 +115,7 @@ func runLightSession<T>(
             if !event.isFocusFollowsMouse {
                 let scope = workspaceSwitchScope
                 let affected = scope?.requiresFullRefresh == false ? scope?.affectedWorkspaces : nil
-                let layoutState = signposter.beginInterval("commandLayout", id: signposter.makeSignpostID(), "incremental: \(affected != nil)")
+                let layoutState = signposter.beginInterval("commandLayout", id: signposter.makeSignpostID(), "incremental: \(affected != nil) invalidatedBy: \(scope?.invalidatedBy ?? "none", privacy: .public)")
                 defer { signposter.endInterval("commandLayout", layoutState) }
                 try await layoutWorkspaces(affected: affected)
             }
@@ -112,12 +124,16 @@ func runLightSession<T>(
             }
             if let scope = workspaceSwitchScope, !scope.requiresFullRefresh {
                 let apps = Set(scope.affectedWorkspaces.flatMap(\.allLeafWindowsRecursive).compactMap { ($0 as? MacWindow)?.macApp })
-                let state = signposter.beginInterval("switchCommandsApplied", id: signposter.makeSignpostID())
-                defer { signposter.endInterval("switchCommandsApplied", state) }
-                try await withThrowingTaskGroup(of: Void.self) { group in
-                    for app in apps { group.addTask { @Sendable @MainActor in try await app.awaitPendingCommands() } }
-                    try await group.waitForAll()
+                let state = signposter.beginInterval("switchCommandsApplied", id: signposter.makeSignpostID(), "apps: \(apps.count)")
+                let drained = await withTaskGroup(of: Bool.self) { group in
+                    for app in apps {
+                        group.addTask { @Sendable @MainActor in await app.awaitPendingCommands(timeout: workspaceSwitchBarrierTimeout) }
+                    }
+                    var drained = true
+                    for await appDrained in group { drained = drained && appDrained }
+                    return drained
                 }
+                signposter.endInterval("switchCommandsApplied", state, "drained: \(drained)")
             }
             // The full menu index includes every hidden window. Rebuild it in reconciliation.
             updateTrayText(refreshWorkspaceMenu: workspaceSwitchScope?.requiresFullRefresh != false)
@@ -210,7 +226,7 @@ enum OptimalHideCorner {
 private func layoutWorkspaces(affected: Set<Workspace>? = nil) async throws {
     if !TrayMenuModel.shared.isEnabled {
         for workspace in Workspace.all {
-            workspace.allLeafWindowsRecursive.forEach { ($0 as! MacWindow).unhideFromCorner() } // todo as!
+            workspace.allLeafWindowsRecursive.forEach { $0.unhideFromCorner() }
             try await workspace.layoutWorkspace() // Unhide tiling windows from corner
         }
         return
@@ -246,14 +262,14 @@ private func layoutWorkspaces(affected: Set<Workspace>? = nil) async throws {
         let workspace = monitor.activeWorkspace
         if let affected, !affected.contains(workspace) { continue }
         workspace.fitLayoutOrientation(to: monitor)
-        workspace.allLeafWindowsRecursive.forEach { ($0 as! MacWindow).unhideFromCorner() } // todo as!
+        workspace.allLeafWindowsRecursive.forEach { $0.unhideFromCorner() }
         try await workspace.layoutWorkspace()
     }
     let hiddenCandidates = affected.map(Array.init) ?? Workspace.all
     for workspace in hiddenCandidates where !workspace.isVisible {
         let corner = monitorToOptimalHideCorner[workspace.workspaceMonitor.uuid] ?? .bottomRightCorner
         for window in workspace.allLeafWindowsRecursive {
-            try await (window as! MacWindow).hideInCorner(corner) // todo as!
+            try await window.hideInCorner(corner)
         }
     }
 }

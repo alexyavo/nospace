@@ -10,6 +10,16 @@ protocol Command: AeroAny, Equatable, Sendable {
 
     /// We should reset closedWindowsCache when the command can potentially change the tree
     var shouldResetClosedWindowsCache: Bool { get }
+
+    /// `false` only for commands that can't change anything besides the focus and which workspaces are visible.
+    /// A direct workspace selection runs with an incremental ``WorkspaceSwitchScope``. The scope survives such
+    /// commands (e.g. in on-focus-changed callbacks) and falls back to the full refresh after any other command.
+    /// Defaults to `true`: a command must opt out explicitly
+    var canMutateTreeBeyondFocus: Bool { get }
+}
+
+extension Command {
+    var canMutateTreeBeyondFocus: Bool { true }
 }
 
 extension Command {

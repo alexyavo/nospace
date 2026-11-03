@@ -43,6 +43,7 @@ func setUpWorkspacesForTests() {
 
     global_layoutForNextDetectedWindow = nil
     windowsPlacedAwayFromFocus = [:]
+    scheduledRefreshesForTests = []
 }
 
 func testMonitor(_ uuid: String, x: Double, width: Double = 1920, height: Double = 1080, isMain: Bool = false) -> MonitorInfo {

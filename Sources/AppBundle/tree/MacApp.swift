@@ -183,8 +183,16 @@ final class MacApp: AbstractApp {
 
     /// A barrier behind the frame/focus commands already queued on this app's AX thread.
     /// Reconciliation must not overtake a workspace switch while its writes are in flight.
-    func awaitPendingCommands() async throws {
-        try await thread?.runInLoop(.cancellable) { _ in }
+    /// Returns `false` if the queue didn't drain within `timeout`, e.g. because the app doesn't answer AX requests.
+    /// The barrier is an optimization, not a correctness requirement: reconciliation re-applies frames anyway
+    @MainActor
+    func awaitPendingCommands(timeout: Duration) async -> Bool {
+        guard let thread else { return true }
+        let drained = await awaitSignalOrTimeout(timeout) { signal in
+            thread.runInLoopAsync(job: RunLoopJob(.nonCancellable)) { _ in signal() }
+        }
+        if !drained { signposter.emitEvent("switchCommandsBarrierTimeout", "pid: \(self.pid)") }
+        return drained
     }
 
     func getAxWindowsCount(_ cm: CancellationMode) async throws -> Int? {
