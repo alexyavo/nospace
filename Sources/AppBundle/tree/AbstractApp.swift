@@ -3,6 +3,8 @@ import Common
 protocol AbstractApp: AnyObject, Hashable, AeroAny {
     var pid: Int32 { get }
     var rawAppBundleId: String? { get }
+    /// The last window accepted by the focus model, including explicit workspace/window commands.
+    @MainActor var lastFocusedWindowId: UInt32? { get set }
 
     @MainActor func getFocusedWindow(_ cm: CancellationMode) async throws -> Window?
     var name: String? { get }

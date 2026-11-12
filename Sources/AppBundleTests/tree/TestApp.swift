@@ -4,14 +4,15 @@ import Common
 final class TestApp: AbstractApp {
     let pid: Int32
     let rawAppBundleId: String?
+    var lastFocusedWindowId: UInt32? = nil
     let name: String?
     let execPath: String? = nil
     let bundlePath: String? = nil
     @MainActor
     static let shared = TestApp()
 
-    private init() {
-        self.pid = 0
+    init(pid: Int32 = 0) {
+        self.pid = pid
         self.rawAppBundleId = "bobko.AeroSpace.test-app"
         self.name = rawAppBundleId
     }

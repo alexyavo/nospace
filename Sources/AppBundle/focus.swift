@@ -72,6 +72,9 @@ private struct FrozenFocus: AeroAny, Equatable, Sendable {
     let status = newFocus.workspace.workspaceMonitor.setActiveWorkspace(newFocus.workspace)
 
     newFocus.windowOrNil?.markAsMostRecentChild()
+    if status, let window = newFocus.windowOrNil {
+        window.app.lastFocusedWindowId = window.windowId
+    }
     return status
 }
 extension Window {

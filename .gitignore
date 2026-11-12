@@ -22,6 +22,8 @@
 !/.gitattributes
 !/.gitignore
 !/CONTRIBUTING.md
+!/AGENTS.md
+!/CLAUDE.md
 !/Gemfile
 !/Package.resolved
 !/Package.swift

@@ -56,8 +56,9 @@ func runHeavyCompleteRefreshSession(
     if !TrayMenuModel.shared.isEnabled { return }
     let res = await Result {
         try await $refreshSessionEvent.withValue(event) {
-            let nativeFocused = try await getNativeFocusedWindow(.cancellable)
+            let nativeFocused = try await getNativeFocusedWindowForRefresh()
             if let nativeFocused { try await debugWindowsIfRecording(nativeFocused, .cancellable) }
+            try checkCancellation()
             updateFocusCache(nativeFocused)
 
             if shouldLayoutWorkspaces && optimisticallyPreLayoutWorkspaces { try await layoutWorkspaces() }
@@ -103,6 +104,7 @@ func runLightSession<T>(
         try await $refreshSessionEvent.withValue(event) {
             let nativeFocused = try await getNativeFocusedWindow(.cancellable)
             if let nativeFocused { try await debugWindowsIfRecording(nativeFocused, .cancellable) }
+            try checkCancellation()
             updateFocusCache(nativeFocused)
             let focusBefore = focus.windowOrNil
 
