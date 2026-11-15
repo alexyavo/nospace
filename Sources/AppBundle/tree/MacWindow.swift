@@ -18,19 +18,16 @@ final class MacWindow: Window {
     @discardableResult
     static func getOrRegister(windowId: UInt32, macApp: MacApp) async throws -> MacWindow {
         if let existing = allWindowsMap[windowId] { return existing }
+        let workspaceAtDetection = focus.workspace.name
         let rect = try await macApp.getAxRect(windowId, .cancellable)
-        let data = try await unbindAndGetBindingDataForNewWindow(
-            windowId,
-            macApp,
-            isStartup
-                ? (rect?.center.monitorApproximation ?? mainMonitorInfo).activeWorkspace
-                : focus.workspace,
-            window: nil,
-            .cancellable,
-        )
+        let windowType = try await macApp.getAxUiElementWindowType(windowId, getWindowLevel(for: windowId), .cancellable)
 
         // atomic synchronous section
         if let existing = allWindowsMap[windowId] { return existing }
+        let workspace = isStartup
+            ? (rect?.center.monitorApproximation ?? mainMonitorInfo).activeWorkspace
+            : (windowType == .popup ? nil : workspaceForWindowLaunch(windowId: windowId, appBundleId: macApp.rawAppBundleId)) ?? Workspace.get(byName: workspaceAtDetection)
+        let data = unbindAndGetBindingDataForNewWindow(windowType, workspace, window: nil)
         let window = MacWindow(windowId, macApp, lastFloatingSize: rect?.size, parent: data.parent, adaptiveWeight: data.adaptiveWeight, index: data.index)
         allWindowsMap[windowId] = window
 
@@ -38,6 +35,7 @@ final class MacWindow: Window {
         if try await !restoreClosedWindowsCacheIfNeeded(newlyDetectedWindow: window) {
             await runOnWindowDetected(ifConventional: window)
         }
+        finishWindowLaunch(window)
         return window
     }
 
@@ -213,7 +211,13 @@ extension Window {
 @MainActor
 private func unbindAndGetBindingDataForNewWindow(_ windowId: UInt32, _ macApp: MacApp, _ workspace: Workspace, window: Window?, _ cm: CancellationMode) async throws -> BindingData {
     let windowLevel = getWindowLevel(for: windowId)
-    return switch try await macApp.getAxUiElementWindowType(windowId, windowLevel, cm) {
+    let type = try await macApp.getAxUiElementWindowType(windowId, windowLevel, cm)
+    return unbindAndGetBindingDataForNewWindow(type, workspace, window: window)
+}
+
+@MainActor
+private func unbindAndGetBindingDataForNewWindow(_ type: AxUiElementWindowType, _ workspace: Workspace, window: Window?) -> BindingData {
+    return switch type {
         case .popup: BindingData(parent: macosPopupWindowsContainer, adaptiveWeight: WEIGHT_AUTO, index: INDEX_BIND_LAST)
         case .dialog: BindingData(parent: workspace.floatingWindowsContainer, adaptiveWeight: WEIGHT_AUTO, index: INDEX_BIND_LAST)
         case .window: unbindAndGetBindingDataForNewTilingWindow(workspace, window: window)

@@ -7,10 +7,16 @@ public struct ExecAndForgetCmdArgs: CmdArgs {
         posArgs: [],
     )
 
-    public init(bashScript: String) {
+    public init(bashScript: String, newWindowAppBundleId: String? = nil) {
         self.commonState = .init([bashScript])
         self.bashScript = bashScript
+        self.newWindowAppBundleId = newWindowAppBundleId
     }
 
     public let bashScript: String
+    public let newWindowAppBundleId: String?
+
+    public var commandSuffix: String {
+        (newWindowAppBundleId.map { "--new-window \($0) " } ?? "") + bashScript
+    }
 }

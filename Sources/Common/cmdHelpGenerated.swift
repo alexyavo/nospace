@@ -32,6 +32,7 @@ let eval_help_generated = """
     """
 let exec_and_forget_help_generated = """
     USAGE: exec-and-forget <bash-script>
+       OR: exec-and-forget --new-window <app-bundle-id> <bash-script>
     """
 let false_help_generated = """
     USAGE: false [-h|--help]

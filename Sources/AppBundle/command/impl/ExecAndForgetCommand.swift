@@ -13,6 +13,10 @@ struct ExecAndForgetCommand: Command {
         process.environment = config.execConfig.envVariables + env.asMap
         process.executableURL = URL(filePath: "/bin/bash")
         process.arguments = ["-c", args.bashScript]
-        return .from(bool: Result { try process.run() }.isSuccess)
+        let started = Result { try process.run() }.isSuccess
+        if started, let appBundleId = args.newWindowAppBundleId {
+            beginWindowLaunch(appBundleId: appBundleId)
+        }
+        return .from(bool: started)
     }
 }

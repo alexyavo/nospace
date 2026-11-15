@@ -62,6 +62,7 @@ private struct FrozenFocus: AeroAny, Equatable, Sendable {
 
 @MainActor func setFocus(to newFocus: LiveFocus) -> Bool {
     if _focus == newFocus.frozen { return true }
+    cancelPendingWindowLaunches()
     let oldFocus = focus
     // Normalize mruWindow when focus away from a workspace
     if oldFocus.workspace != newFocus.workspace {

@@ -22,6 +22,7 @@ private struct AppFocusRestoration {
         return
     }
     (nativeFocused?.app as? MacApp)?.lastNativeFocusedWindowId = nativeFocused?.windowId
+    if let nativeFocused, shouldIgnoreFocusDuringWindowLaunch(nativeFocused, now: now) { return }
     if let pending = pendingAppFocusRestoration {
         // Raising the remembered window is asynchronous. Don't follow duplicate or empty reports while it
         // is queued. An explicit focus change, another window, or a timeout ends the correction.

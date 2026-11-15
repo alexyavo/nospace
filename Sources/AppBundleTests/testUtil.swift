@@ -43,6 +43,7 @@ func setUpWorkspacesForTests() {
     TestApp.shared.lastFocusedWindowId = nil
     appForTests = nil
     resetFocusCacheForTests()
+    cancelPendingWindowLaunches()
 
     global_layoutForNextDetectedWindow = nil
     windowsPlacedAwayFromFocus = [:]

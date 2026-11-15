@@ -202,6 +202,14 @@ tell application "Ghostty"
 end tell'
 '''
 ----
+- WezTerm
++
+WezTerm can activate an existing window before creating a new one, including when launched through its CLI. If that window is on another workspace or monitor, focus moves there before the new window is assigned. In nospace, use `--new-window` with the app's bundle ID to keep the next window on the workspace where the shortcut ran:
++
+[source,toml]
+----
+alt-enter = 'exec-and-forget --new-window com.github.wez.wezterm open -na "WezTerm"'
+----
 
 [#disable-hide-app]
 == Disable annoying and useless "hide application" shortcut

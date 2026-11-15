@@ -6,7 +6,18 @@ func parseCommand(
     allowEval: Bool,
 ) -> ParsedCmd<Shell<any Command>> {
     if allowExecAndForget && raw.starts(with: "exec-and-forget") {
-        return .cmd(.cmd(ExecAndForgetCommand(args: ExecAndForgetCmdArgs(bashScript: raw.removePrefix("exec-and-forget")))))
+        let script = raw.removePrefix("exec-and-forget")
+        let parts = script.split(maxSplits: 2, whereSeparator: \.isWhitespace)
+        if parts.first == "--new-window" {
+            guard parts.count == 3, parts[1].allSatisfy({ $0.isASCII && ($0.isLetter || $0.isNumber || ".-_".contains($0)) }),
+                  !parts[1].hasPrefix("-")
+            else { return .failure("Expected --new-window <app-bundle-id> <bash-script>", EXIT_CODE_TWO) }
+            return .cmd(.cmd(ExecAndForgetCommand(args: ExecAndForgetCmdArgs(
+                bashScript: String(parts[2]),
+                newWindowAppBundleId: String(parts[1]),
+            ))))
+        }
+        return .cmd(.cmd(ExecAndForgetCommand(args: ExecAndForgetCmdArgs(bashScript: script))))
     }
     return switch raw.lexAndParseShell() {
         case .success(let it):

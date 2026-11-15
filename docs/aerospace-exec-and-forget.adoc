@@ -10,6 +10,7 @@ include::util/man-attributes.adoc[]
 [verse]
 // tag::synopsis[]
 aerospace exec-and-forget <bash-script>
+aerospace exec-and-forget --new-window <app-bundle-id> <bash-script>
 
 // end::synopsis[]
 
@@ -32,6 +33,15 @@ alt-enter = 'exec-and-forget open -n /System/Applications/Utilities/Terminal.app
 
 In the above example, `exec-and-forget` is percieved as String suffix and simply stripped.
 The remaining ` open -n /System/Applications/Utilities/Terminal.app` is passed as-is to `/bin/bash -c '<bash-script>'`
+
+In nospace, `--new-window <app-bundle-id>` remembers the focused workspace for the next new window of that app. Existing windows of the app cannot take focus while the launch is pending. This prevents an app such as WezTerm from moving focus to another monitor before its new window is created:
+
+[source,toml]
+----
+alt-enter = 'exec-and-forget --new-window com.github.wez.wezterm open -na "WezTerm"'
+----
+
+The request expires after five seconds, or is cancelled when focus changes to another window or workspace. Window-detection rules still apply and can override the initial placement. The option and bundle ID are stripped before passing the remaining script to bash; commands without the option keep their existing behavior.
 
 * The command is available in config
 * The command is available *neither* in CLI, *nor* in AeroSpace shell (see: https://nikitabobko.github.io/AeroSpace/guide#shell)
