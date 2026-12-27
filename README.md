@@ -114,7 +114,8 @@ powershell -ExecutionPolicy Bypass -File windows\install-nospace.ps1
 
 It builds nospace, installs it to `%LOCALAPPDATA%\Programs\nospace`, adds the CLI to `PATH`, and (re)starts the app. Stop
 it from the tray menu, or with `nospace-app --quit`. The config is `%USERPROFILE%\.nospace.toml`. App ids are lower-case
-exe names (`firefox.exe`), and `cmd` is the Windows key. See [windows/FEATURES.md](windows/FEATURES.md) for the
+exe names (`firefox.exe`), and `cmd` (or `win`) is the Windows key. The default
+bindings use the Windows key instead of `alt`, e.g. `win-1` switches to workspace 1. See [windows/FEATURES.md](windows/FEATURES.md) for the
 differences.
 
 ## Commands

@@ -53,7 +53,7 @@ GlazeWM (GPL-3), komorebi and FancyWM (source-available) were read as references
 | Move/resize with the mouse | `EVENT_SYSTEM_MOVESIZESTART/END` + location changes: live swap on drag, weights on resize | same |
 | Focus follows mouse | Raw input + `WindowFromPoint` | same |
 | `move-mouse` | `SetCursorPos` | same |
-| Key bindings, modes, presets, custom key names | Hook matches physical keys by scan code, as macOS key codes do. `cmd` is the Windows key. Swallowed `alt`/`win` combos send a dummy key so that menus and Start don't open | same |
+| Key bindings, modes, presets, custom key names | Hook matches physical keys by scan code, as macOS key codes do. `cmd` is the Windows key. The built-in config (`default-config.toml`) binds `win-…` where macOS has `alt-…`, except `win-l`. Swallowed `alt`/`win` combos send a dummy key so that menus and Start don't open | same |
 | Shell syntax, `eval`, `test`, `echo`, formats, JSON | `shell.rs`, `format.rs` | same |
 | All commands and flags | `args.rs`, `commands.rs` | same |
 | `exec-and-forget`, `--new-window` | `cmd.exe /c`, without a console window | the shell differs |

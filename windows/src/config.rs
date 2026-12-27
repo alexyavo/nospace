@@ -7,7 +7,8 @@ use std::collections::{BTreeMap, HashMap};
 use toml::Value;
 
 pub const MAIN_MODE: &str = "main";
-pub const DEFAULT_CONFIG: &str = include_str!("../../docs/config-examples/default-config.toml");
+/// The same as on macOS, but the bindings use the Windows key instead of alt
+pub const DEFAULT_CONFIG: &str = include_str!("../default-config.toml");
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum Dynamic {
@@ -751,7 +752,7 @@ mod tests {
 
     #[test]
     fn example_configs() {
-        for raw in [DEFAULT_CONFIG, include_str!("../../docs/config-examples/i3-like-config-example.toml")] {
+        for raw in [DEFAULT_CONFIG, include_str!("../../docs/config-examples/default-config.toml"), include_str!("../../docs/config-examples/i3-like-config-example.toml")] {
             let result = parse_config(raw);
             assert_eq!((result.errors, result.warnings), (vec![], vec![]));
         }

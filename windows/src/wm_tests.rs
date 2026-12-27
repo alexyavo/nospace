@@ -780,12 +780,12 @@ fn queries() {
 fn modes_and_bindings() {
     let mut t = new();
     t.wm.config = Config::built_in();
-    t.wm.trigger_binding(&binding_id(&t, "main", "alt-3"));
+    t.wm.trigger_binding(&binding_id(&t, "main", "win-3"));
     t.expect_workspace("3").ok("mode service");
     assert_eq!(t.wm.tray_text(), "(S) 3");
-    assert_eq!(t.run("trigger-binding --mode main alt-4"), 0);
+    assert_eq!(t.run("trigger-binding --mode main win-4"), 0);
     t.expect_workspace("4");
-    assert_eq!(t.out("config --get mode.main.binding.alt-3"), "workspace 3");
+    assert_eq!(t.out("config --get mode.main.binding.win-3"), "workspace 3");
     let names: Vec<_> = t.os.0.borrow().events.iter().filter_map(|x| x.get("_event").cloned()).collect();
     assert!(names.is_empty(), "the platform adds the names");
 }
