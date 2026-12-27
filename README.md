@@ -103,6 +103,20 @@ of them show up on the neighboring monitor.
 
 Requirements: nospace runs on macOS 13+. Building it requires macOS 15+ and Xcode 26.6+ (Swift 6.4).
 
+### Windows
+
+[`windows/`](windows) is a separate implementation in Rust for Windows 10 and 11, with the same config, commands and
+behavior. It needs [Rust](https://rustup.rs) and the MSVC build tools:
+
+```powershell
+powershell -ExecutionPolicy Bypass -File windows\install-nospace.ps1
+```
+
+It builds nospace, installs it to `%LOCALAPPDATA%\Programs\nospace`, adds the CLI to `PATH`, and (re)starts the app. Stop
+it from the tray menu, or with `nospace-app --quit`. The config is `%USERPROFILE%\.nospace.toml`. App ids are lower-case
+exe names (`firefox.exe`), and `cmd` is the Windows key. See [windows/FEATURES.md](windows/FEATURES.md) for the
+differences.
+
 ## Commands
 
 Run `nospace <command> --help` for the arguments of a command. `nospace --help` lists all of them.
