@@ -107,8 +107,36 @@ impl Wm {
             }
         }
         for candidate in candidates {
-            if self.window_node(candidate.id).is_none() {
-                self.register_window(candidate);
+            match self.window_node(candidate.id) {
+                None => self.register_window(candidate),
+                Some(window) if candidate.kind == WindowKind::Normal => self.not_a_dialog(window),
+                Some(_) => {}
+            }
+        }
+    }
+
+    /// A borderless fullscreen window looks like a dialog. It must get tiled when it leaves the fullscreen
+    fn not_a_dialog(&mut self, window: NodeId) {
+        let is_fullscreen = self.tree.parent_kind(window) == Some(ContainerKind::Fullscreen);
+        let win = self.tree.win_mut(window);
+        if win.dialog {
+            win.dialog = false;
+            if is_fullscreen && win.prev_parent == Some(ContainerKind::Floating) {
+                win.prev_parent = Some(ContainerKind::Tiling);
+            }
+        }
+    }
+
+    /// Otherwise a new window would be tiled as if it was alone. Fullscreen videos and games are left alone
+    fn tile_maximized_windows(&mut self, workspace: &str) {
+        let container = self.fullscreen(workspace);
+        for window in self.tree.children(container).to_vec() {
+            let win = self.tree.win(window);
+            let id = win.id;
+            if win.prev_parent != Some(ContainerKind::Floating) && self.platform.state(id) == NativeState::Maximized {
+                self.tree.win_mut(window).prev_parent = None;
+                self.relayout_window(window, workspace, true);
+                self.ignored_maximize.insert(id, Instant::now());
             }
         }
     }
@@ -149,6 +177,9 @@ impl Wm {
         } else {
             launched_on.unwrap_or_else(|| self.focused.workspace.clone())
         };
+        if kind == WindowKind::Normal && !self.is_startup {
+            self.tile_maximized_windows(&workspace);
+        }
         let window = Window {
             id,
             app,

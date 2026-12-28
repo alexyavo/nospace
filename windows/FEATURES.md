@@ -73,7 +73,7 @@ GlazeWM (GPL-3), komorebi and FancyWM (source-available) were read as references
   regular process do that. Running nospace elevated isn't tested.
 - `win-l` and `ctrl-alt-delete` are reserved by Windows.
 - Windows that start maximized are tiled. Maximizing a window later makes it "native fullscreen": it leaves the tiling
-  layout until it's restored.
+  layout until it's restored, or until another window is opened on its workspace.
 - Hiding relies on an undocumented COM interface of the shell. If it's gone in some Windows version, windows are moved
   off-screen instead.
 

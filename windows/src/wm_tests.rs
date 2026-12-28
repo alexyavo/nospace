@@ -632,6 +632,45 @@ fn maximized_window() {
 }
 
 #[test]
+fn new_window_tiles_maximized_ones() {
+    let mut t = new();
+    t.open(1, "a.exe").open(2, "b.exe");
+    t.wm.ignored_maximize.clear();
+    t.wm.platform.set_maximized(1, true);
+    t.os.0.borrow_mut().native.insert(2, NativeState::Fullscreen);
+    t.wm.refresh();
+    t.expect("1", "h_tiles[]");
+    t.open(3, "c.exe").expect("1", "h_tiles[1, 3]");
+    assert_eq!(t.os.rect_of(1), Rect::new(0.0, 0.0, 960.0, 1080.0));
+    // The fullscreen video is still there
+    assert_eq!(t.out("list-windows --all --format %{window-layout}"), "h_tiles\nmacos_native_fullscreen\nh_tiles");
+}
+
+#[test]
+fn maximized_floating_window_stays_floating() {
+    let mut t = new();
+    t.open(1, "a.exe").press("layout floating");
+    t.wm.ignored_maximize.clear();
+    t.wm.platform.set_maximized(1, true);
+    t.wm.refresh();
+    t.open(2, "b.exe").expect("1", "h_tiles[2]");
+}
+
+#[test]
+fn window_detected_while_fullscreen_is_not_a_dialog() {
+    let mut t = new();
+    t.os.add_window(1, "a.exe");
+    t.os.0.borrow_mut().windows[0].kind = WindowKind::Dialog;
+    t.os.0.borrow_mut().native.insert(1, NativeState::Fullscreen);
+    t.wm.refresh();
+    t.expect("1", "h_tiles[]");
+    t.os.0.borrow_mut().windows[0].kind = WindowKind::Normal;
+    t.os.0.borrow_mut().native.clear();
+    t.wm.refresh();
+    t.expect("1", "h_tiles[1]");
+}
+
+#[test]
 fn fullscreen() {
     let mut t = new();
     t.wm.config.gaps.left = Dynamic::Constant(20);

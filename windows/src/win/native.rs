@@ -173,6 +173,11 @@ impl Platform for Native {
             if hidden_by_us.is_none() {
                 let Some((app, kind)) = self.0.inspect(hwnd) else { continue };
                 self.0.tracked.borrow_mut().insert(id, Tracked { app, kind, hidden: None, applied: None });
+            } else if let Some(it) = self.0.tracked.borrow_mut().get_mut(&id) {
+                // E.g. a browser that was detected while it was playing a fullscreen video, without the title bar
+                if it.kind == WindowKind::Dialog && kind(hwnd) == Some(WindowKind::Normal) {
+                    it.kind = WindowKind::Normal;
+                }
             }
             alive.insert(id);
             let tracked = self.0.tracked.borrow();
